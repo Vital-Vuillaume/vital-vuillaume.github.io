@@ -91,6 +91,7 @@ const playerShareNote = document.getElementById('player-share-note');
 const playerMessage = document.getElementById('player-message');
 const playerShell = document.querySelector('.player-shell');
 const vitaLoadSiteHeader = document.querySelector('.vl-site-header');
+const vitaLoadSiteFooter = document.querySelector('.vl-site-footer');
 const playPauseButton = document.getElementById('player-play-pause');
 const seekInput = document.getElementById('player-seek');
 const currentTimeLabel = document.getElementById('player-current-time');
@@ -167,6 +168,12 @@ function updateVideoPlayerMode() {
   const useNativeControls = mobilePlayerQuery.matches;
   videoPlayer.controls = useNativeControls;
   playerShell.classList.toggle('native-mobile-player', useNativeControls);
+  playbackSpeed.disabled = useNativeControls;
+  playbackSpeedReset.disabled = useNativeControls;
+  if (useNativeControls) {
+    playbackSpeed.value = '1';
+    applyPlaybackSpeed();
+  }
 }
 
 function updateSiteHeaderScrollbarGap() {
@@ -176,16 +183,25 @@ function updateSiteHeaderScrollbarGap() {
 }
 
 function moveSiteHeaderIntoPlayer() {
-  if (!vitaLoadSiteHeader || vitaLoadSiteHeader.parentElement === playerShell) return;
-  playerShell.prepend(vitaLoadSiteHeader);
-  playerShell.classList.add('has-vitaload-header');
+  if (vitaLoadSiteHeader && vitaLoadSiteHeader.parentElement !== playerShell) {
+    playerShell.prepend(vitaLoadSiteHeader);
+    playerShell.classList.add('has-vitaload-header');
+  }
+  if (vitaLoadSiteFooter && vitaLoadSiteFooter.parentElement !== playerShell) {
+    playerShell.append(vitaLoadSiteFooter);
+  }
 }
 
 function restoreSiteHeader() {
-  if (!vitaLoadSiteHeader || vitaLoadSiteHeader.parentElement === document.body) return;
-  document.body.prepend(vitaLoadSiteHeader);
-  playerShell.classList.remove('has-vitaload-header');
-  playerShell.style.removeProperty('--player-scrollbar-width');
+  const headerIsInPlayer = vitaLoadSiteHeader?.parentElement === playerShell;
+  const footerIsInPlayer = vitaLoadSiteFooter?.parentElement === playerShell;
+  if (!headerIsInPlayer && !footerIsInPlayer) return;
+  if (headerIsInPlayer) {
+    document.body.prepend(vitaLoadSiteHeader);
+    playerShell.classList.remove('has-vitaload-header');
+    playerShell.style.removeProperty('--player-scrollbar-width');
+  }
+  if (footerIsInPlayer) document.body.append(vitaLoadSiteFooter);
 }
 
 updateVideoPlayerMode();

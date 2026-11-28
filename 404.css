@@ -176,7 +176,8 @@ h1 {
 
 .footer-note {
   position: absolute;
-  bottom: 24px;
+  bottom: 32px;
+  padding-bottom: 12px;
   margin: 0;
   color: #60718c;
   font-size: 0.72rem;

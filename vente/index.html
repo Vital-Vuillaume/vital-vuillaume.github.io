@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta name="description" content="Découvrez les produits proposés sur VitaLoad Vente.">
+    <link rel="icon" type="image/svg+xml" href="../frontend/images/icon.svg">
+    <link rel="stylesheet" href="../frontend/css/style.css?v=site-footer-bottom-spacing-v3">
+    <link rel="stylesheet" href="./vente.css?v=uniform-footer-spacing-v25">
+    <script defer src="../frontend/js/ipOrigins.js"></script>
+    <script defer src="../frontend/js/script.js?v=site-footer-bottom-spacing-v3"></script>
+    <script defer src="./vente.js?v=active-catalog-filters-v23"></script>
+    <title>VitaLoad · Vente</title>
+  </head>
+  <body class="vente-page vl-modern-page">
+    <main class="vente-main vl-page-container vl-section-stack">
+      <header id="catalog-page-heading" class="vl-page-heading">
+        <p class="vl-eyebrow">Catalogue VitaLoad</p>
+        <h1>Vente</h1>
+        <p class="vl-page-description">Découvre les produits et consulte leur fiche détaillée.</p>
+      </header>
+
+      <div id="catalog-sticky-bar" class="catalog-sticky-bar">
+        <div class="catalog-search-actions">
+          <form id="catalog-search-control" class="catalog-search-control" autocomplete="off">
+            <div class="catalog-search-input-wrap">
+              <input id="product-search" class="vl-input" type="search" autocomplete="off" aria-label="Rechercher un produit" aria-controls="product-search-suggestions" aria-expanded="false" placeholder="Titre, description, caractéristique…">
+              <button id="clear-product-search" class="catalog-search-clear" type="button" aria-label="Effacer la recherche" hidden>×</button>
+              <button class="catalog-search-submit" type="submit" aria-label="Rechercher">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+              </button>
+            </div>
+            <div id="product-search-suggestions" class="catalog-search-suggestions" role="list" aria-label="Suggestions de recherche" hidden></div>
+          </form>
+          <button id="open-cart" class="cart-open-button" type="button" aria-label="Ouvrir le panier" aria-controls="cart-view">
+            <span class="cart-open-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.4a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 8H6"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg>
+              <span id="cart-item-count" class="cart-item-count" hidden>0</span>
+            </span>
+            <span>Panier</span>
+          </button>
+        </div>
+        <button id="open-catalog-filters" class="catalog-filter-shortcut" type="button" aria-label="Remonter aux filtres" title="Remonter aux filtres">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle></svg>
+          <span>Filtres</span>
+        </button>
+      </div>
+      <section id="catalog-controls" class="catalog-controls" aria-label="Filtres produits">
+        <div class="catalog-toolbar">
+          <fieldset class="catalog-sort-options">
+            <legend>Trier et filtrer</legend>
+            <div class="catalog-filter-buttons">
+              <button class="catalog-filter-button" type="button" data-sort-mode="random" aria-pressed="true">Aléatoire</button>
+              <button class="catalog-filter-button" type="button" data-sort-mode="newest" aria-pressed="false">Plus récents</button>
+              <button class="catalog-filter-button" type="button" data-sort-mode="price-ascending" aria-pressed="false">Prix bas → haut</button>
+              <button class="catalog-filter-button" type="button" data-sort-mode="price-descending" aria-pressed="false">Prix haut → bas</button>
+              <button id="discount-filter" class="catalog-filter-button" type="button" aria-pressed="false">En promotion</button>
+            </div>
+          </fieldset>
+          <fieldset class="catalog-price-range" aria-label="Filtrer par prix en francs suisses">
+            <legend>Prix</legend>
+            <div class="catalog-price-labels">
+              <div class="catalog-price-input">
+                <input id="min-price-input" type="number" min="0" step="0.01" inputmode="decimal" aria-label="Prix minimum en CHF">
+                <span aria-hidden="true">CHF</span>
+              </div>
+              <span>à</span>
+              <div class="catalog-price-input">
+                <input id="max-price-input" type="number" min="0" step="0.01" inputmode="decimal" aria-label="Prix maximum en CHF">
+                <span aria-hidden="true">CHF</span>
+              </div>
+            </div>
+            <div id="price-range-slider" class="price-range-slider">
+              <button id="min-price-thumb" class="price-range-thumb" type="button" role="slider" aria-label="Prix minimum" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></button>
+              <button id="max-price-thumb" class="price-range-thumb" type="button" role="slider" aria-label="Prix maximum" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"></button>
+            </div>
+          </fieldset>
+          <div class="catalog-toolbar-actions">
+            <a id="open-orders" class="vl-button vl-button-secondary" href="./?orders=1" hidden>Voir les commandes</a>
+            <button id="open-create-product" class="vl-button" type="button" hidden>Ajouter un produit</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="catalog-view" aria-label="Catalogue des produits">
+        <p id="catalog-message" class="vente-message" role="status" aria-live="polite"></p>
+        <p id="catalog-empty" class="vente-empty" hidden>Aucun produit n’est encore proposé.</p>
+        <p id="catalog-no-results" class="vente-empty" hidden>Aucun produit ne correspond à cette recherche.</p>
+        <div id="product-grid" class="product-grid" aria-live="polite"></div>
+        <button id="load-more-products" class="vl-button catalog-load-more" type="button" aria-controls="product-grid" hidden>Voir plus</button>
+        <section id="catalog-recently-viewed" class="related-products" aria-labelledby="catalog-recently-viewed-title" hidden>
+          <div class="product-section-heading">
+            <h2 id="catalog-recently-viewed-title">Récemment vus</h2>
+          </div>
+          <div class="recently-viewed-carousel">
+            <div class="recently-viewed-controls">
+              <button id="catalog-recently-viewed-previous" class="recently-viewed-arrow" type="button" aria-label="Faire défiler les produits récemment vus vers la gauche" aria-controls="catalog-recently-viewed-grid"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></svg></button>
+              <button id="catalog-recently-viewed-next" class="recently-viewed-arrow" type="button" aria-label="Faire défiler les produits récemment vus vers la droite" aria-controls="catalog-recently-viewed-grid"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg></button>
+            </div>
+            <div id="catalog-recently-viewed-grid" class="product-grid recently-viewed-grid" aria-label="Produits récemment vus" tabindex="0"></div>
+          </div>
+        </section>
+      </section>
+
+      <section id="product-view" class="product-view" aria-label="Fiche produit" hidden>
+        <div class="product-toolbar">
+          <a id="back-to-catalog" class="vl-button vl-button-secondary" href="./">← Catalogue</a>
+          <div class="product-toolbar-actions">
+            <button id="copy-product-link" class="vl-button vl-button-secondary" type="button">Copier le lien</button>
+            <button id="edit-product" class="vl-button vl-button-secondary" type="button" hidden>Modifier</button>
+            <button id="delete-product" class="vl-button vl-button-danger" type="button" hidden>Supprimer</button>
+          </div>
+        </div>
+        <p id="product-message" class="vente-message" role="status" aria-live="polite"></p>
+        <article class="product-detail">
+          <section class="product-gallery" aria-label="Images et caractéristiques du produit">
+            <div id="main-image-frame" class="main-image-frame">
+              <button id="main-image-button" class="main-image-button" type="button" aria-label="Afficher l’image en grand" hidden>
+                <img id="main-product-image" alt="" hidden>
+              </button>
+              <p id="no-product-image">Aucune image disponible.</p>
+            </div>
+            <div id="product-thumbnails" class="product-thumbnails"></div>
+            <section id="product-specifications" class="product-specifications" aria-labelledby="product-specifications-title" hidden>
+              <h3 id="product-specifications-title">Caractéristiques</h3>
+              <dl id="product-attributes" class="product-attribute-grid"></dl>
+            </section>
+          </section>
+          <section class="product-information">
+            <h2 id="product-title"></h2>
+            <div class="product-pricing">
+              <s id="product-original-price" class="product-price-original" hidden></s>
+              <p id="product-price" class="product-price"></p>
+              <span id="product-discount-badge" class="product-discount-badge" hidden></span>
+            </div>
+            <p id="product-quantity" class="product-quantity"></p>
+            <p id="product-description" class="product-description"></p>
+            <label class="cart-product-quantity">
+              <span>Quantité</span>
+              <input id="product-cart-quantity" class="vl-input" type="number" min="1" step="1" value="1" inputmode="numeric" aria-label="Quantité à ajouter au panier" disabled>
+            </label>
+            <button id="add-product-to-cart" class="vl-button cart-add-button" type="button" disabled>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.4a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 8H6"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg>
+              <span id="add-to-cart-label">Ajouter au panier</span>
+            </button>
+            <p id="add-to-cart-message" class="cart-add-message" role="status" aria-live="polite"></p>
+          </section>
+        </article>
+        <section id="recently-viewed" class="related-products" aria-labelledby="recently-viewed-title" hidden>
+          <div class="product-section-heading">
+            <h2 id="recently-viewed-title">Récemment vus</h2>
+          </div>
+          <div class="recently-viewed-carousel">
+            <div class="recently-viewed-controls">
+              <button id="recently-viewed-previous" class="recently-viewed-arrow" type="button" aria-label="Faire défiler les produits récemment vus vers la gauche" aria-controls="recently-viewed-grid"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></svg></button>
+              <button id="recently-viewed-next" class="recently-viewed-arrow" type="button" aria-label="Faire défiler les produits récemment vus vers la droite" aria-controls="recently-viewed-grid"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg></button>
+            </div>
+            <div id="recently-viewed-grid" class="product-grid recently-viewed-grid" aria-label="Produits récemment vus" tabindex="0"></div>
+          </div>
+        </section>
+        <section id="related-products" class="related-products" aria-labelledby="related-products-title" hidden>
+          <h2 id="related-products-title">Tu pourrais aussi aimer</h2>
+          <div id="related-product-grid" class="product-grid"></div>
+        </section>
+
+      </section>
+
+      <section id="cart-view" class="cart-view" aria-labelledby="cart-title" hidden>
+        <div class="cart-panel">
+          <div class="cart-heading">
+            <a id="continue-shopping" class="vl-button vl-button-secondary" href="./">
+              <span class="cart-back-arrow" aria-hidden="true">←</span>
+              Continuer mes achats
+            </a>
+            <div>
+              <h2 id="cart-title">Mon panier</h2>
+            </div>
+          </div>
+          <p id="cart-message" class="vente-message" role="status" aria-live="polite"></p>
+          <p id="cart-empty" class="cart-empty" hidden>Ton panier est vide pour un nouvel achat.</p>
+          <div id="cart-items" class="cart-items" role="list" aria-label="Articles dans le panier"></div>
+          <div id="cart-summary" class="cart-summary" hidden>
+            <span>Sous-total</span>
+            <strong id="cart-subtotal"></strong>
+          </div>
+          <div id="cart-checkout-actions" class="cart-checkout-actions" hidden>
+            <p>Paiement uniquement en espèces.</p>
+            <button id="open-checkout" class="vl-button" type="button">Passer commande</button>
+          </div>
+          <section id="cart-order-history" class="cart-order-history" aria-labelledby="cart-order-history-title" hidden>
+            <div class="cart-order-history-heading">
+              <h3 id="cart-order-history-title">Mes commandes</h3>
+            </div>
+            <p id="cart-order-history-message" class="vente-message" role="status" aria-live="polite"></p>
+            <div id="cart-order-history-list" class="cart-order-history-list" role="list" aria-label="Historique des commandes"></div>
+          </section>
+        </div>
+      </section>
+
+      <section id="orders-view" class="cart-view" aria-labelledby="orders-title" hidden>
+        <div class="cart-panel">
+          <div class="cart-heading">
+            <a class="vl-button vl-button-secondary" href="./">
+              <span class="cart-back-arrow" aria-hidden="true">←</span>
+              Retour au catalogue
+            </a>
+            <div>
+              <h2 id="orders-title">Commandes reçues</h2>
+            </div>
+          </div>
+          <p id="orders-message" class="vente-message" role="status" aria-live="polite"></p>
+          <div class="order-groups">
+            <section class="order-group" aria-labelledby="pending-orders-title">
+              <h3 id="pending-orders-title">Commandes en cours</h3>
+              <div id="pending-orders-list" class="orders-list"></div>
+              <p id="pending-orders-empty" class="orders-empty">Aucune commande en cours.</p>
+            </section>
+            <section class="order-group" aria-labelledby="completed-orders-title">
+              <h3 id="completed-orders-title">Commandes faites</h3>
+              <div id="completed-orders-list" class="orders-list"></div>
+              <p id="completed-orders-empty" class="orders-empty">Aucune commande faite.</p>
+            </section>
+            <section class="order-group" aria-labelledby="cancelled-orders-title">
+              <h3 id="cancelled-orders-title">Commandes annulées</h3>
+              <div id="cancelled-orders-list" class="orders-list"></div>
+              <p id="cancelled-orders-empty" class="orders-empty">Aucune commande annulée.</p>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <dialog id="checkout-dialog" class="product-form-dialog checkout-dialog" aria-labelledby="checkout-title">
+        <form id="checkout-form" class="vente-form">
+          <div class="vente-form-heading">
+            <div>
+              <p class="vente-eyebrow">Finaliser la commande</p>
+              <h2 id="checkout-title">Mode de réception</h2>
+            </div>
+            <button id="close-checkout" class="product-form-close" type="button" aria-label="Fermer">×</button>
+          </div>
+          <p id="checkout-message" class="vente-message" role="status" aria-live="polite"></p>
+          <fieldset class="checkout-fulfillment">
+            <legend>Comment souhaites-tu recevoir ta commande ?</legend>
+            <label>
+              <input type="radio" name="fulfillment" value="pickup" checked>
+              <span>Retrait sur place à Boudry — sans frais</span>
+            </label>
+            <label>
+              <input type="radio" name="fulfillment" value="delivery">
+              <span>Livraison — 6.00 CHF en plus</span>
+            </label>
+          </fieldset>
+          <div id="delivery-address-field" class="checkout-delivery-fields" hidden>
+            <label class="vente-field">
+              <span>Ville</span>
+              <input class="vl-input" name="deliveryCity" type="text" maxlength="100" autocomplete="address-level2" placeholder="Ex. Boudry">
+            </label>
+            <label class="vente-field">
+              <span>Rue et numéro</span>
+              <input class="vl-input" name="deliveryStreetAddress" type="text" maxlength="300" autocomplete="address-line1" placeholder="Ex. Rue du Château 1">
+            </label>
+            <div class="checkout-map-container">
+              <div class="checkout-delivery-map" role="img" aria-label="Carte de la zone de livraison à venir"></div>
+              <p class="checkout-map-caption">Carte de la zone de livraison</p>
+            </div>
+          </div>
+          <p class="checkout-cash-note">Paiement uniquement en espèces, à la réception ou au retrait.</p>
+          <p id="checkout-reception-help" class="checkout-reception-help"></p>
+          <div class="checkout-total">
+            <span id="checkout-subtotal-label">Sous-total</span>
+            <strong id="checkout-subtotal"></strong>
+          </div>
+          <div id="checkout-delivery-fee-row" class="checkout-total" hidden>
+            <span>Livraison</span>
+            <strong>6.00 CHF</strong>
+          </div>
+          <div class="checkout-total checkout-grand-total">
+            <span>Total à payer en espèces</span>
+            <strong id="checkout-total"></strong>
+          </div>
+          <div class="vente-form-actions">
+            <button id="submit-order" class="vl-button" type="submit">Confirmer la commande</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog id="create-product-dialog" class="product-form-dialog" aria-labelledby="create-product-dialog-title">
+        <form id="create-product-form" class="vente-form">
+          <div class="vente-form-heading">
+            <div>
+              <p class="vente-eyebrow">Gestion du catalogue</p>
+              <h2 id="create-product-dialog-title">Ajouter un produit</h2>
+            </div>
+            <button id="close-create-product" class="product-form-close" type="button" aria-label="Fermer">×</button>
+          </div>
+          <p id="create-product-message" class="vente-message" role="status" aria-live="polite"></p>
+          <label class="vente-field">
+            <span>Titre</span>
+            <input class="vl-input" name="title" type="text" maxlength="160" required>
+          </label>
+          <label class="vente-field">
+            <span>Description</span>
+            <textarea class="vl-input" name="description" rows="4" maxlength="12000"></textarea>
+          </label>
+          <label class="vente-field vente-price-field">
+            <span>Prix (CHF)</span>
+            <input class="vl-input" name="price" type="number" min="0" max="999999999.99" step="0.01" required>
+          </label>
+          <label class="vente-field vente-price-field">
+            <span>Rabais (%)</span>
+            <input class="vl-input" name="discountPercent" type="number" min="0" max="100" step="1" value="0" required>
+          </label>
+          <label class="vente-field vente-price-field">
+            <span>Quantité</span>
+            <input class="vl-input" name="quantity" type="number" min="0" max="1000000" step="1" value="0" required>
+          </label>
+          <fieldset class="vente-attributes-field">
+            <legend>Caractéristiques personnalisées</legend>
+            <p>Ajoute des champs adaptés au produit, par exemple Marque, Puce ou Stockage.</p>
+            <div id="create-product-attributes" class="vente-attribute-list"></div>
+            <button id="add-create-attribute" class="vl-button vl-button-secondary" type="button">Ajouter une caractéristique</button>
+          </fieldset>
+          <label class="vente-field">
+            <span>Images (JPG, PNG ou WebP, 6 Mio maximum par image et 8 par produit)</span>
+            <input class="vl-input vente-file-input" name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple required>
+          </label>
+          <div class="vente-form-actions">
+            <button class="vl-button" type="submit">Ajouter le produit</button>
+            <button id="cancel-create-product" class="vl-button vl-button-secondary" type="button">Annuler</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog id="edit-product-dialog" class="product-form-dialog" aria-labelledby="edit-product-dialog-title">
+        <form id="edit-product-form" class="vente-form edit-product-form">
+          <div class="vente-form-heading">
+            <div>
+              <p class="vente-eyebrow">Gestion du catalogue</p>
+              <h2 id="edit-product-dialog-title">Modifier le produit</h2>
+            </div>
+            <button id="close-edit-product" class="product-form-close" type="button" aria-label="Fermer">×</button>
+          </div>
+          <p id="edit-product-message" class="vente-message" role="status" aria-live="polite"></p>
+          <label class="vente-field">
+            <span>Titre</span>
+            <input class="vl-input" name="title" type="text" maxlength="160" required>
+          </label>
+          <label class="vente-field">
+            <span>Description</span>
+            <textarea class="vl-input" name="description" rows="6" maxlength="12000"></textarea>
+          </label>
+          <label class="vente-field vente-price-field">
+            <span>Prix (CHF)</span>
+            <input class="vl-input" name="price" type="number" min="0" max="999999999.99" step="0.01" required>
+          </label>
+          <label class="vente-field vente-price-field">
+            <span>Rabais (%)</span>
+            <input class="vl-input" name="discountPercent" type="number" min="0" max="100" step="1" value="0" required>
+          </label>
+          <label class="vente-field vente-price-field">
+            <span>Quantité</span>
+            <input class="vl-input" name="quantity" type="number" min="0" max="1000000" step="1" value="0" required>
+          </label>
+          <fieldset class="vente-attributes-field">
+            <legend>Caractéristiques personnalisées</legend>
+            <p>Ajoute ou modifie les champs propres à ce produit.</p>
+            <div id="edit-product-attributes" class="vente-attribute-list"></div>
+            <button id="add-edit-attribute" class="vl-button vl-button-secondary" type="button">Ajouter une caractéristique</button>
+          </fieldset>
+          <fieldset class="vente-images-field">
+            <legend>Images actuelles</legend>
+            <div id="existing-product-images" class="existing-product-images"></div>
+          </fieldset>
+          <label class="vente-field">
+            <span>Ajouter des images (JPG, PNG ou WebP)</span>
+            <input class="vl-input vente-file-input" name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+          </label>
+          <div class="vente-form-actions">
+            <button class="vl-button" type="submit">Enregistrer les modifications</button>
+            <button id="cancel-edit" class="vl-button vl-button-secondary" type="button">Annuler</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog id="image-viewer" class="image-viewer" aria-label="Galerie d’images du produit">
+        <div class="image-viewer-content">
+          <button id="close-image-viewer" class="image-viewer-close" type="button" aria-label="Fermer la galerie"><span aria-hidden="true">×</span></button>
+          <button id="previous-product-image" class="image-viewer-nav" type="button" aria-label="Image précédente">‹</button>
+          <figure class="image-viewer-figure">
+            <img id="image-viewer-photo" alt="" draggable="false">
+            <figcaption id="image-viewer-counter"></figcaption>
+          </figure>
+          <button id="next-product-image" class="image-viewer-nav" type="button" aria-label="Image suivante">›</button>
+        </div>
+      </dialog>
+
+      <footer class="vente-footer">© <span id="vente-year"></span> VitaLoad</footer>
+    </main>
+  </body>
+</html>

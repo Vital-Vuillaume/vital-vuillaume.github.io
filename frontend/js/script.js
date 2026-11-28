@@ -75,6 +75,30 @@ function installVitaLoadHeader() {
     return { panelUsername, panelLogout, panelLogin, panelAccount };
 }
 
+function installVitaLoadFooter() {
+    const currentYear = String(new Date().getFullYear());
+    if (!document.body.classList.contains('login-page') &&
+        Array.from(document.body.children).some((child) => child.tagName === 'MAIN')) {
+        document.body.classList.add('vl-footer-layout');
+    }
+
+    const existingYear = document.querySelector('#year, #vente-year');
+    if (existingYear) {
+        existingYear.textContent = currentYear;
+        const existingFooter = existingYear.closest('footer');
+        if (existingFooter) {
+            existingFooter.classList.add('vl-site-footer', 'vl-copyright-footer');
+            document.body.append(existingFooter);
+            return;
+        }
+    }
+
+    const footer = document.createElement('footer');
+    footer.className = 'vl-site-footer vl-copyright-footer';
+    footer.textContent = `© ${currentYear} VitaLoad`;
+    document.body.append(footer);
+}
+
 window.VitaLoadPanelAuth = {
     sessionKey: 'panel_session_id',
     getSessionId() {
@@ -159,6 +183,7 @@ window.VitaLoadPanelData = {
 };
 
 const panelHeader = installVitaLoadHeader();
+installVitaLoadFooter();
 const info = document.querySelector(".info");
 const logout = document.querySelector(".logout");
 const blockPage = document.querySelector(".blockPage");

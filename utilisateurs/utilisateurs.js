@@ -12,7 +12,8 @@ const createSiteInputs = [...createUserForm.querySelectorAll('input[name="allowe
 const assignableSites = [
   { id: 'serveur', label: 'Serveur' },
   { id: 'stockage', label: 'Stockage' },
-  { id: 'videos', label: 'Vidéos' }
+  { id: 'videos', label: 'Vidéos' },
+  { id: 'vente', label: 'Vente' }
 ];
 
 function showDenied(message) {

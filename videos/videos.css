@@ -2492,6 +2492,10 @@ body.player-open {
   display: none;
 }
 
+.player-shell:fullscreen > .vl-site-footer {
+  display: none;
+}
+
 .player-recommendations {
   display: grid;
   gap: 12px;
@@ -2529,30 +2533,7 @@ body.player-open {
 }
 
 .player-shell.native-mobile-player .video-player-controls {
-  position: absolute;
-  z-index: 2;
-  top: max(12px, env(safe-area-inset-top));
-  right: max(12px, env(safe-area-inset-right));
-  left: max(12px, env(safe-area-inset-left));
-  display: flex;
-  width: max-content;
-  max-width: calc(100% - 24px);
-  padding: 0;
-  border: 1px solid #ffffff24;
-  border-radius: 10px;
-  background: #08111ee8;
-  box-shadow: 0 8px 24px #0008;
-  backdrop-filter: blur(10px);
-}
-
-.player-shell.native-mobile-player .video-player-controls > :not(.player-speed-control) {
   display: none;
-}
-
-.player-shell.native-mobile-player .player-speed-control {
-  width: 200px;
-  flex-basis: 200px;
-  padding: 5px 8px;
 }
 
 .player-recommendation {

@@ -318,6 +318,19 @@ body .vl-access-denied {
   margin-inline: auto;
 }
 
+.vl-site-footer {
+  width: min(1320px, 100%);
+  margin: 24px auto 0;
+  padding-top: 16px;
+  color: #74849d;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.vl-copyright-footer {
+  padding-bottom: 12px;
+}
+
 .vl-page-heading h1 {
   margin: 0;
   color: #f1f5ff;
@@ -333,7 +346,6 @@ body .vl-access-denied {
 }
 
 body.vl-modern-page {
-  display: block;
   min-height: 100vh;
   max-width: none;
   margin: 0;
@@ -345,6 +357,15 @@ body.vl-modern-page {
   background-attachment: fixed;
   color: #e8eefc;
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+body.vl-modern-page.vl-footer-layout {
+  display: flex;
+  flex-direction: column;
+}
+
+body.vl-modern-page.vl-footer-layout > main {
+  flex: 1 0 auto;
 }
 
 body.vl-modern-page.login-page {
