@@ -6,9 +6,13 @@
   padding-bottom: 0;
 }
 
+.vente-main:has(.catalog-sticky-bar.is-cart-view) {
+  row-gap: 0;
+}
+
 #catalog-view {
   display: grid;
-  gap: 18px;
+  gap: 12px;
 }
 
 .catalog-controls {
@@ -608,13 +612,13 @@
   overscroll-behavior: contain;
   border: 1px solid #293852;
   border-radius: 18px;
-  background: #111a2bf2;
+  background: #111a2b;
   color: #e8eefc;
   box-shadow: 0 24px 80px #0006;
 }
 
 .product-form-dialog::backdrop {
-  background: #020617c9;
+  background: #020617;
 }
 
 .cart-view {
@@ -1230,6 +1234,10 @@
   text-align: center;
 }
 
+.vente-message:empty {
+  display: none;
+}
+
 .vente-message.is-error {
   color: #fecaca;
 }
@@ -1245,13 +1253,10 @@
 .product-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
   justify-content: start;
   column-gap: 48px;
   row-gap: 56px;
-}
-
-#product-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 #catalog-view > #load-more-products {
@@ -1261,7 +1266,7 @@
 }
 
 .recently-viewed-grid {
-  grid-auto-columns: calc((100% - 144px) / 4);
+  grid-auto-columns: 290px;
   grid-auto-flow: column;
   grid-template-columns: none;
   overflow-x: auto;
@@ -1276,8 +1281,12 @@
 
 .product-card {
   display: grid;
-  width: 100%;
-  max-width: none;
+  grid-template-rows: auto 1fr;
+  width: 290px;
+  min-width: 290px;
+  height: 100%;
+  max-width: 290px;
+  justify-self: center;
   overflow: hidden;
   border-color: #293852;
   border-radius: 18px;
@@ -1305,29 +1314,33 @@
 }
 
 .product-card-image img {
+  position: absolute;
+  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
-  transition: transform 260ms ease;
-}
-
-.product-card:hover .product-card-image img {
-  transform: scale(1.035);
 }
 
 .product-card-copy {
   display: grid;
+  grid-template-rows: auto auto 1fr;
   align-content: start;
   gap: 9px;
   padding: 14px;
 }
 
 .product-card-title {
+  display: -webkit-box;
+  height: 2.7em;
   min-height: 2.7em;
+  overflow: hidden;
   margin: 0;
   color: #f1f5ff;
   font-size: 1rem;
   line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .product-card-description {
@@ -1352,6 +1365,10 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+.product-card-price {
+  align-self: end;
 }
 
 .product-quantity {
@@ -1518,28 +1535,34 @@
 }
 
 .main-image-frame {
+  box-sizing: border-box;
   display: grid;
-  min-height: 320px;
-  max-height: 700px;
-  aspect-ratio: 4 / 3;
+  width: 100%;
+  aspect-ratio: 1.16 / 1;
+  justify-self: center;
   place-items: center;
   overflow: hidden;
-  border: 1px solid #34445f;
   border-radius: 18px;
-  background: radial-gradient(ellipse at center, #17253a 0%, #080e19 78%);
   color: #8ca0bc;
-  box-shadow: inset 0 0 40px #0003;
+  cursor: zoom-in;
 }
 
 .main-image-frame img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
   width: 100%;
   height: 100%;
   object-fit: contain;
+  object-position: center;
 }
 
 .main-image-button {
+  position: relative;
   display: grid;
   width: 100%;
+  max-width: 100%;
   height: 100%;
   min-height: 0;
   place-items: center;
@@ -1579,7 +1602,7 @@ html.product-dialog-open body {
 }
 
 .image-viewer::backdrop {
-  background: #020617c9;
+  background: #020617;
 }
 
 .image-viewer-content {
@@ -1700,7 +1723,8 @@ html.product-dialog-open body {
 
 .product-thumbnails {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+  grid-template-columns: repeat(auto-fill, 74px);
+  justify-content: center;
   gap: 10px;
   margin-top: 12px;
 }
@@ -1711,7 +1735,7 @@ html.product-dialog-open body {
   padding: 0;
   border: 1px solid #293852;
   border-radius: 10px;
-  background: #080e19;
+  background: transparent;
   cursor: pointer;
 }
 
@@ -1721,9 +1745,10 @@ html.product-dialog-open body {
 }
 
 .product-thumbnail img {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .product-information {
@@ -1884,9 +1909,32 @@ html.product-dialog-open body {
   gap: 12px;
 }
 
+.existing-images-help {
+  margin: 0;
+  color: #aab8d0;
+  font-size: 0.84rem;
+  font-weight: 400;
+}
+
 .existing-image-item {
   display: grid;
   gap: 8px;
+}
+
+.existing-image-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.existing-image-move {
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px;
+}
+
+.existing-image-remove {
+  width: 100%;
 }
 
 .existing-image-item img {
@@ -1903,6 +1951,23 @@ html.product-dialog-open body {
   color: #74849d;
   font-size: 0.85rem;
   text-align: center;
+}
+
+@media (max-width: 1340px) {
+  .product-grid:not(.recently-viewed-grid) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1010px) {
+  .product-grid:not(.recently-viewed-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .product-grid:not(.recently-viewed-grid) > .product-card {
+    width: 100%;
+    min-width: 0;
+  }
 }
 
 @media (max-width: 760px) {
@@ -1935,16 +2000,18 @@ html.product-dialog-open body {
     justify-content: flex-start;
   }
 
-  #product-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .product-grid:not(.recently-viewed-grid) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
   }
 
   .recently-viewed-grid {
     grid-auto-columns: calc((100% - 96px) / 2);
+  }
+
+  .recently-viewed-grid > .product-card {
+    width: 100%;
+    min-width: 0;
   }
 
   .product-detail {
@@ -2022,6 +2089,20 @@ html.product-dialog-open body {
     row-gap: 32px;
   }
 
+  .product-card-image {
+    aspect-ratio: 16 / 10;
+  }
+
+  .product-card-copy {
+    gap: 7px;
+    padding: 12px;
+  }
+
+  .product-card-description {
+    min-height: calc(2 * 1.45em);
+    -webkit-line-clamp: 2;
+  }
+
   .recently-viewed-grid {
     gap: 24px;
     grid-auto-columns: calc((100% - 24px) / 2);
@@ -2043,10 +2124,6 @@ html.product-dialog-open body {
 
   .product-toolbar-actions {
     width: 100%;
-  }
-
-  .main-image-frame {
-    min-height: 200px;
   }
 
   .vente-attribute-row {

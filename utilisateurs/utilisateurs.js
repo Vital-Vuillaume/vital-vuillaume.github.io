@@ -147,8 +147,7 @@ function createUserRow(user, currentUser) {
 }
 
 function setStatus(message, isError = false) {
-  usersStatus.textContent = message;
-  usersStatus.classList.toggle('is-error', isError);
+  window.VitaLoadUI.setMessage(usersStatus, message, isError);
 }
 
 async function loadUsers(currentUser) {

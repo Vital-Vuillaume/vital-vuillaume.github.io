@@ -16,10 +16,6 @@
 
 .users-panel {
   padding: 22px;
-  border: 1px solid #293852;
-  border-radius: 14px;
-  background: linear-gradient(145deg, #121d30f2, #0e1727f2);
-  box-shadow: 0 14px 34px #0002;
 }
 
 .users-panel-heading h2 {

@@ -94,6 +94,7 @@ const productDescription = document.getElementById('product-description');
 const productSpecifications = document.getElementById('product-specifications');
 const productAttributes = document.getElementById('product-attributes');
 const mainProductImage = document.getElementById('main-product-image');
+const mainImageFrame = document.getElementById('main-image-frame');
 const mainImageButton = document.getElementById('main-image-button');
 const noProductImage = document.getElementById('no-product-image');
 const productThumbnails = document.getElementById('product-thumbnails');
@@ -218,8 +219,7 @@ function readOrderCodes() {
 }
 
 function setMessage(element, message, isError = false) {
-  element.textContent = message;
-  element.classList.toggle('is-error', isError);
+  window.VitaLoadUI.setMessage(element, message, isError);
 }
 
 function formatPrice(priceCents) {
@@ -1846,7 +1846,7 @@ function renderGallery(product) {
     image.loading = 'lazy';
     thumbnail.append(image);
     thumbnail.addEventListener('click', () => {
-      openImageViewer(index);
+      selectGalleryImage(product, index);
     });
     productThumbnails.append(thumbnail);
   }
@@ -2197,18 +2197,62 @@ function updateEditForm(product) {
   renderExistingImages(product);
 }
 
+function updateExistingImageControls() {
+  for (const [index, item] of [...existingProductImages.children].entries()) {
+    const moveUp = item.querySelector('[data-image-move="up"]');
+    const moveDown = item.querySelector('[data-image-move="down"]');
+    const remove = item.querySelector('.existing-image-remove');
+    moveUp.disabled = index === 0;
+    moveUp.setAttribute('aria-label', `Déplacer l’image ${index + 1} vers le haut`);
+    moveDown.disabled = index === existingProductImages.children.length - 1;
+    moveDown.setAttribute('aria-label', `Déplacer l’image ${index + 1} vers le bas`);
+    remove.setAttribute('aria-label', `Supprimer l’image ${index + 1}`);
+  }
+}
+
+function moveExistingImage(item, offset) {
+  const items = [...existingProductImages.children];
+  const index = items.indexOf(item);
+  const target = items[index + offset];
+  if (!target) return;
+
+  if (offset < 0) existingProductImages.insertBefore(item, target);
+  else existingProductImages.insertBefore(target, item);
+  updateExistingImageControls();
+}
+
 function renderExistingImages(product) {
   const fragment = document.createDocumentFragment();
   for (const [index, imageData] of product.images.entries()) {
     const item = document.createElement('div');
     item.className = 'existing-image-item';
+    item.dataset.imageId = imageData.id;
     const image = document.createElement('img');
     image.src = productImageUrl(product.id, imageData.id);
     image.alt = imageData.name;
     image.loading = 'lazy';
+    const actions = document.createElement('div');
+    actions.className = 'existing-image-actions';
+    for (const [offset, direction, icon] of [
+      [-1, 'up', '↑'],
+      [1, 'down', '↓']
+    ]) {
+      const move = document.createElement('button');
+      move.type = 'button';
+      move.className = 'vl-button vl-button-secondary existing-image-move';
+      move.dataset.imageMove = direction;
+      move.textContent = icon;
+      move.disabled = offset < 0 ? index === 0 : index === product.images.length - 1;
+      move.setAttribute(
+        'aria-label',
+        `Déplacer l’image ${index + 1} vers le ${direction === 'up' ? 'haut' : 'bas'}`
+      );
+      move.addEventListener('click', () => moveExistingImage(item, offset));
+      actions.append(move);
+    }
     const remove = document.createElement('button');
     remove.type = 'button';
-    remove.className = 'vl-button vl-button-danger';
+    remove.className = 'vl-button vl-button-danger existing-image-remove';
     remove.textContent = 'Supprimer';
     remove.disabled = product.images.length === 1;
     remove.setAttribute('aria-label', `Supprimer l’image ${index + 1}`);
@@ -2230,10 +2274,11 @@ function renderExistingImages(product) {
         remove.disabled = false;
       }
     });
-    item.append(image, remove);
+    item.append(image, actions, remove);
     fragment.append(item);
   }
   existingProductImages.replaceChildren(fragment);
+  updateExistingImageControls();
 }
 
 createProductForm.addEventListener('submit', async (event) => {
@@ -2311,10 +2356,6 @@ editProductButton.addEventListener('click', () => {
   showProductDialog(editProductDialog);
 });
 
-document.getElementById('cancel-edit').addEventListener('click', () => {
-  editProductDialog.close();
-  setMessage(editProductMessage, '');
-});
 document.getElementById('close-edit-product').addEventListener('click', () => {
   editProductDialog.close();
 });
@@ -2333,7 +2374,10 @@ editProductForm.addEventListener('submit', async (event) => {
       `/vital/api/panel/vente/products/${encodeURIComponent(product.id)}`,
       {
         method: 'PUT',
-        body: JSON.stringify(productFormValues(editProductForm, editProductAttributes))
+        body: JSON.stringify({
+          ...productFormValues(editProductForm, editProductAttributes),
+          imageOrder: [...existingProductImages.children].map((item) => item.dataset.imageId)
+        })
       }
     );
     for (const file of newImages) await uploadProductImage(product.id, file);
@@ -2718,7 +2762,7 @@ window.addEventListener('resize', () => {
   for (const rail of recentlyViewedRails) updateRecentlyViewedRailControls(rail);
 });
 
-mainImageButton.addEventListener('click', () => openImageViewer());
+mainImageFrame.addEventListener('click', () => openImageViewer());
 document.getElementById('close-image-viewer').addEventListener('click', () => imageViewer.close());
 previousProductImage.addEventListener('click', () => {
   if (currentProduct) selectGalleryImage(currentProduct, currentGalleryIndex - 1);

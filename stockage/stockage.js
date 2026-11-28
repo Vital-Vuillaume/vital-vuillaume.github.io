@@ -68,8 +68,7 @@ let previewRequest = 0;
 
 function notify(message, type = 'success') {
   clearTimeout(statusTimeout);
-  messageStatus.textContent = message;
-  messageStatus.classList.toggle('is-error', type === 'error');
+  window.VitaLoadUI.setMessage(messageStatus, message, type === 'error');
   messageStatus.hidden = false;
   statusTimeout = setTimeout(() => {
     messageStatus.hidden = true;
@@ -351,8 +350,7 @@ async function openStorageFile(item) {
 }
 
 function setFileEditorMessage(message, type = '') {
-  fileEditError.textContent = message;
-  fileEditError.classList.toggle('is-error', type === 'error');
+  window.VitaLoadUI.setMessage(fileEditError, message, type === 'error');
   fileEditError.classList.toggle('is-saved', type === 'success');
   fileEditError.classList.toggle('is-unsaved', type === 'unsaved');
 }

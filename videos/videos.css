@@ -170,21 +170,6 @@
   gap: 12px;
 }
 
-.collection-playback-picker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 10px;
-  padding: 14px;
-  border: 1px solid #ffffff14;
-  border-radius: 12px;
-  background: #101c2a;
-}
-
-.collection-playback-picker .player-option {
-  flex: 1 1 180px;
-}
-
 .collection-info-summary {
   margin: 0;
   color: #9dcfe0;
@@ -2528,11 +2513,11 @@ body.player-open {
   }
 }
 
-.player-shell.native-mobile-player .video-player-frame {
+.player-shell.native-controls-player .video-player-frame {
   grid-template-rows: minmax(0, 1fr);
 }
 
-.player-shell.native-mobile-player .video-player-controls {
+.player-shell.native-controls-player .video-player-controls {
   display: none;
 }
 

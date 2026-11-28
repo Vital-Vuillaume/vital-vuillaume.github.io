@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
     <link rel="icon" type="image/svg+xml" href="../frontend/images/icon.svg">
     <meta name="description" content="État en temps réel des services et ressources du serveur VitaLoad.">
-    <link rel="stylesheet" href="../frontend/css/style.css?v=site-footer-bottom-spacing-v3">
-    <link rel="stylesheet" href="./css/style.css?v=20261101-project-header">
+    <link rel="stylesheet" href="../frontend/css/style.css?v=site-footer-bottom-spacing-v4">
+    <link rel="stylesheet" href="./css/style.css?v=20261101-project-header-v2">
     <script defer src="../frontend/js/ipOrigins.js"></script>
-    <script defer src="../frontend/js/script.js?v=site-footer-bottom-spacing-v3"></script>
+    <script defer src="../frontend/js/script.js?v=site-footer-bottom-spacing-v4"></script>
     <script defer src="./js/script.js"></script>
     <title>VitaLoad · Statut</title>
   </head>
@@ -21,7 +21,7 @@
       </header>
 
       <section class="status-overview" aria-label="Résumé du serveur">
-        <article class="status-panel overview-card status-overview-service">
+        <article class="status-panel vl-panel-surface overview-card status-overview-service">
           <span id="status-indicator" class="status-indicator is-loading" aria-hidden="true"></span>
           <div>
             <p class="metric-label">État de l’API</p>
@@ -29,14 +29,14 @@
             <span class="metric-detail">Disponibilité du serveur</span>
           </div>
         </article>
-        <article class="status-panel overview-card">
+        <article class="status-panel vl-panel-surface overview-card">
           <span class="overview-icon" aria-hidden="true">◷</span>
           <div>
             <p class="metric-label">Disponibilité</p>
             <strong id="uptime" class="metric-value">Chargement…</strong>
           </div>
         </article>
-        <article class="status-panel overview-card">
+        <article class="status-panel vl-panel-surface overview-card">
           <span class="overview-icon" aria-hidden="true">↻</span>
           <div>
             <p class="metric-label">Dernière mise à jour</p>
@@ -44,7 +44,7 @@
             <span id="timestamp-relative" class="metric-detail">Les relevés sont actualisés toutes les 10 secondes.</span>
           </div>
         </article>
-        <article class="status-panel overview-card">
+        <article class="status-panel vl-panel-surface overview-card">
           <span class="overview-icon" aria-hidden="true">⌁</span>
           <div>
             <p class="metric-label">Temps de réponse</p>
@@ -55,7 +55,7 @@
       </section>
 
       <section class="resource-grid" aria-label="Utilisation des ressources">
-        <article class="status-panel resource-card">
+        <article class="status-panel vl-panel-surface resource-card">
           <div class="panel-heading">
             <div>
               <p class="metric-label">Ressources</p>
@@ -80,7 +80,7 @@
           <p class="resource-footnote">Mémoire système · RSS du processus Node : <strong id="memory-rss">—</strong></p>
         </article>
 
-        <article class="status-panel resource-card">
+        <article class="status-panel vl-panel-surface resource-card">
           <div class="panel-heading">
             <div>
               <p class="metric-label">Stockage</p>
@@ -105,7 +105,7 @@
           <p class="resource-footnote">Espace du volume système</p>
         </article>
 
-        <article class="status-panel chart-card">
+        <article class="status-panel vl-panel-surface chart-card">
           <div class="panel-heading">
             <div>
               <p class="metric-label">Processeur</p>
@@ -123,7 +123,7 @@
           <p class="chart-axis"><span>Relevés récents</span><span>Charge moyenne</span></p>
         </article>
 
-        <article class="status-panel chart-card">
+        <article class="status-panel vl-panel-surface chart-card">
           <div class="panel-heading">
             <div>
               <p class="metric-label">Réseau</p>

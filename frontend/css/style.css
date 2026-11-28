@@ -1,6 +1,7 @@
 :root {
   --textColor: white;
   --bgColor: #0abab569;
+  --vl-page-footer-bottom-space: 32px;
   color-scheme: dark;
 }
 
@@ -273,11 +274,15 @@ body .vl-access-denied {
   justify-items: start;
   gap: 12px;
   padding: 24px;
+  color: #e8eefc;
+}
+
+.vl-panel-surface,
+body .vl-access-denied {
   border: 1px solid #293852;
   border-radius: 14px;
   background: linear-gradient(145deg, #121d30f2, #0e1727f2);
   box-shadow: 0 14px 34px #0002;
-  color: #e8eefc;
 }
 
 .vl-access-denied .vl-access-denied-icon {
@@ -362,6 +367,7 @@ body.vl-modern-page {
 body.vl-modern-page.vl-footer-layout {
   display: flex;
   flex-direction: column;
+  padding-bottom: var(--vl-page-footer-bottom-space);
 }
 
 body.vl-modern-page.vl-footer-layout > main {
@@ -450,6 +456,10 @@ body.vl-modern-page.login-page {
 }
 
 @media (max-width: 760px) {
+  :root {
+    --vl-page-footer-bottom-space: 24px;
+  }
+
   body.vl-modern-page {
     padding: 100px 16px 24px;
   }

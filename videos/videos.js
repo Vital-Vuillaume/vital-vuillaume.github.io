@@ -83,7 +83,6 @@ const seriesEditorHost = document.getElementById('series-editor-host');
 const videoToast = document.getElementById('video-toast');
 const playerDialog = document.getElementById('video-player-dialog');
 const videoPlayer = document.getElementById('video-player');
-const mobilePlayerQuery = window.matchMedia('(max-width: 700px)');
 const playerTitle = document.getElementById('player-title');
 const playerSubtitle = document.getElementById('player-subtitle');
 const playerKind = document.getElementById('player-kind');
@@ -124,6 +123,7 @@ let currentEpisodeIndex = 0;
 let currentVideoUrl = '';
 let databasePromise;
 let fullscreenControlsTimer;
+let customFullscreenUnavailable = false;
 let playbackGeneration = 0;
 let playbackResumeReady = false;
 let pendingPlaybackResume = null;
@@ -165,9 +165,11 @@ function showFullscreenControls() {
 }
 
 function updateVideoPlayerMode() {
-  const useNativeControls = mobilePlayerQuery.matches;
+  const useNativeControls = customFullscreenUnavailable ||
+    !document.fullscreenEnabled ||
+    typeof playerShell.requestFullscreen !== 'function';
   videoPlayer.controls = useNativeControls;
-  playerShell.classList.toggle('native-mobile-player', useNativeControls);
+  playerShell.classList.toggle('native-controls-player', useNativeControls);
   playbackSpeed.disabled = useNativeControls;
   playbackSpeedReset.disabled = useNativeControls;
   if (useNativeControls) {
@@ -205,7 +207,6 @@ function restoreSiteHeader() {
 }
 
 updateVideoPlayerMode();
-mobilePlayerQuery.addEventListener('change', updateVideoPlayerMode);
 window.addEventListener('resize', updateSiteHeaderScrollbarGap);
 
 function requestPromise(request) {
@@ -488,7 +489,7 @@ function collectionByteSize(collection) {
   return videoBytes + (Number(collection.cover?.size) || 0);
 }
 
-function createCollectionDetailsContent(collection, source, collections) {
+function createCollectionDetailsContent(collection) {
   const content = makeElement('div', 'collection-details-content');
   const groups = new Map();
   const episodes = sortedEpisodes(collection);
@@ -505,54 +506,6 @@ function createCollectionDetailsContent(collection, source, collections) {
     ? `${groups.size} saison(s) · ${collection.videos.length} épisode(s) · ${formatBytes(collectionByteSize(collection))}`
     : `${formatMediaFormats(collection.videos)} · ${collection.videos.length} fichier(s) · ${formatBytes(collectionByteSize(collection))}`;
   content.append(makeElement('p', 'collection-info-summary', summary));
-
-  if (collection.type === 'series') {
-    const controls = makeElement('div', 'collection-playback-picker');
-    const seasonField = makeElement('label', 'player-option');
-    seasonField.append(makeElement('span', '', 'Saison'));
-    const seasonSelect = makeElement('select', 'vl-input');
-    const seasons = [...groups.entries()].sort(([left], [right]) => left - right);
-    for (const [seasonOrder, season] of seasons) {
-      const option = document.createElement('option');
-      option.value = String(seasonOrder);
-      option.textContent = season.name;
-      seasonSelect.append(option);
-    }
-
-    const episodeField = makeElement('label', 'player-option');
-    episodeField.append(makeElement('span', '', 'Épisode'));
-    const episodeSelect = makeElement('select', 'vl-input');
-    const updateEpisodes = () => {
-      const seasonEpisodes = episodes.filter(
-        (video) => Number(video.seasonOrder) === Number(seasonSelect.value)
-      );
-      episodeSelect.replaceChildren();
-      for (const video of seasonEpisodes) {
-        const option = document.createElement('option');
-        option.value = video.id;
-        option.textContent =
-          `${video.episodeOrder || '?'} · ${video.title || video.fileName || 'Épisode sans titre'}`;
-        episodeSelect.append(option);
-      }
-    };
-    seasonSelect.addEventListener('change', updateEpisodes);
-    updateEpisodes();
-
-    const playSelectedButton = makeElement('button', 'vl-button', 'Regarder cet épisode');
-    playSelectedButton.type = 'button';
-    setIcon(playSelectedButton, 'play');
-    playSelectedButton.addEventListener('click', () => {
-      const episodeId = episodeSelect.value;
-      seriesEditorDialog.addEventListener('close', () => {
-        void openPlayer(collection, source, collections, episodeId);
-      }, { once: true });
-      seriesEditorDialog.close();
-    });
-    seasonField.append(seasonSelect);
-    episodeField.append(episodeSelect);
-    controls.append(seasonField, episodeField, playSelectedButton);
-    content.append(controls);
-  }
 
   const sections = collection.type === 'series'
     ? [...groups.entries()]
@@ -581,18 +534,13 @@ function createCollectionDetailsContent(collection, source, collections) {
   return content;
 }
 
-function openCollectionDetails(
-  collection,
-  eyebrow = 'DÉTAILS DE LA BIBLIOTHÈQUE',
-  source = 'local',
-  collections = [collection]
-) {
+function openCollectionDetails(collection, eyebrow = 'DÉTAILS DE LA BIBLIOTHÈQUE') {
   seriesEditorEyebrow.textContent = eyebrow;
   seriesEditorTitle.textContent = collection.title;
   seriesEditorSubtitle.textContent = collection.type === 'series'
     ? 'Informations des saisons et des épisodes.'
     : 'Informations du film.';
-  seriesEditorHost.replaceChildren(createCollectionDetailsContent(collection, source, collections));
+  seriesEditorHost.replaceChildren(createCollectionDetailsContent(collection));
   seriesEditorDialog.showModal();
 }
 
@@ -743,8 +691,7 @@ function setMessage(element, text, isError = false) {
   if (element === playerMessage && isError) {
     showVideoToast(text, true);
   }
-  element.textContent = text;
-  element.classList.toggle('is-error', isError);
+  window.VitaLoadUI.setMessage(element, text, isError);
 }
 
 function extensionOf(name) {
@@ -2813,7 +2760,7 @@ async function handleCollectionAction(event) {
         : (await loadPublicCollections()).collections;
       const collection = collections.find((item) => item.id === collectionId);
       if (!collection || collection.type !== 'series') throw new Error('Série introuvable.');
-      openCollectionDetails(collection, 'SAISONS ET ÉPISODES', source, collections);
+      openCollectionDetails(collection, 'SAISONS ET ÉPISODES');
       return;
     }
     if (action === 'edit-collection') {
@@ -3059,10 +3006,20 @@ volumeInput.addEventListener('input', () => {
   updateMuteButton();
 });
 document.getElementById('fullscreen-button').addEventListener('click', async () => {
+  if (document.fullscreenElement) {
+    try {
+      await document.exitFullscreen();
+    } catch (error) {
+      setMessage(playerMessage, `Plein écran impossible : ${error.message}`, true);
+    }
+    return;
+  }
+
   try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else await playerShell.requestFullscreen();
+    await playerShell.requestFullscreen();
   } catch (error) {
+    customFullscreenUnavailable = true;
+    updateVideoPlayerMode();
     setMessage(playerMessage, `Plein écran impossible : ${error.message}`, true);
   }
 });

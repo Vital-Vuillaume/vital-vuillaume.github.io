@@ -6,11 +6,11 @@
     <link rel="icon" type="image/svg+xml" href="../frontend/images/icon.svg">
     <meta name="robots" content="noindex, nofollow">
     <meta name="description" content="Espace de stockage privé VitaLoad.">
-    <link rel="stylesheet" href="../frontend/css/style.css?v=site-footer-bottom-spacing-v3">
-    <link rel="stylesheet" href="./stockage.css?v=20261108-download-progress">
+    <link rel="stylesheet" href="../frontend/css/style.css?v=site-footer-bottom-spacing-v4">
+    <link rel="stylesheet" href="./stockage.css?v=20261108-download-progress-v2">
     <script defer src="../frontend/js/ipOrigins.js"></script>
-    <script defer src="../frontend/js/script.js?v=site-footer-bottom-spacing-v3"></script>
-    <script defer src="./stockage.js?v=20261108-download-progress"></script>
+    <script defer src="../frontend/js/script.js?v=site-footer-bottom-spacing-v4"></script>
+    <script defer src="./stockage.js?v=20261108-download-progress-ui-message-v1"></script>
     <title>VitaLoad · Stockage</title>
   </head>
   <body class="storage-page">
@@ -30,7 +30,7 @@
           <p class="vl-page-description">Notes, images et fichiers réunis dans un espace personnel.</p>
         </header>
         <div class="quota-group">
-          <button id="quota-toggle" class="quota-card" type="button" aria-haspopup="dialog" aria-controls="quota-details">
+          <button id="quota-toggle" class="quota-card vl-panel-surface" type="button" aria-haspopup="dialog" aria-controls="quota-details">
             <span class="quota-heading">
               <span class="quota-icon" aria-hidden="true">▤</span>
               <span>
@@ -52,7 +52,7 @@
         </div>
         <p id="storage-message" class="storage-status" role="status" aria-live="polite" hidden></p>
 
-        <section class="storage-chat status-panel" aria-label="Espace de stockage">
+        <section class="storage-chat status-panel vl-panel-surface" aria-label="Espace de stockage">
           <div class="chat-heading">
             <div>
               <span class="chat-heading-icon" aria-hidden="true">✦</span>

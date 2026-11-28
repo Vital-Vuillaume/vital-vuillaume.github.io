@@ -99,6 +99,13 @@ function installVitaLoadFooter() {
     document.body.append(footer);
 }
 
+window.VitaLoadUI = {
+    setMessage(element, message, isError = false) {
+        element.textContent = message;
+        element.classList.toggle('is-error', isError);
+    }
+};
+
 window.VitaLoadPanelAuth = {
     sessionKey: 'panel_session_id',
     getSessionId() {
