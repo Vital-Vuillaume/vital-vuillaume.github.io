@@ -18,6 +18,14 @@ const cartSummary = document.getElementById('cart-summary');
 const cartOrderHistorySection = document.getElementById('cart-order-history');
 const cartOrderHistoryMessage = document.getElementById('cart-order-history-message');
 const cartOrderHistoryList = document.getElementById('cart-order-history-list');
+const orderSuccessDialog = document.getElementById('order-success-dialog');
+const orderSuccessMessage = document.getElementById('order-success-message');
+const orderSuccessCode = document.getElementById('order-success-code');
+const shareOrderSuccessCodeButton = document.getElementById('share-order-success-code');
+const actionConfirmDialog = document.getElementById('action-confirm-dialog');
+const actionConfirmTitle = document.getElementById('action-confirm-title');
+const actionConfirmMessage = document.getElementById('action-confirm-message');
+const actionConfirmSubmit = document.getElementById('action-confirm-submit');
 const cartSubtotal = document.getElementById('cart-subtotal');
 const ordersView = document.getElementById('orders-view');
 const cartCheckoutActions = document.getElementById('cart-checkout-actions');
@@ -163,6 +171,7 @@ let accountCommerceSaveQueue = Promise.resolve();
 let currentCheckoutRequestId = null;
 let customerOrderHistory = [];
 let orderHistoryRequestNumber = 0;
+let actionConfirmationResolver = null;
 let adminOrders = [];
 
 document.getElementById('vente-year').textContent = new Date().getFullYear();
@@ -220,6 +229,43 @@ function readOrderCodes() {
 
 function setMessage(element, message, isError = false) {
   window.VitaLoadUI.setMessage(element, message, isError);
+}
+
+function showActionConfirmation({ title, message, confirmLabel }) {
+  if (actionConfirmationResolver) return Promise.resolve(false);
+  actionConfirmTitle.textContent = title;
+  actionConfirmMessage.textContent = message;
+  actionConfirmSubmit.textContent = confirmLabel;
+  return new Promise((resolve) => {
+    actionConfirmationResolver = resolve;
+    actionConfirmDialog.showModal();
+  });
+}
+
+actionConfirmDialog.addEventListener('close', () => {
+  if (!actionConfirmationResolver) return;
+  const resolve = actionConfirmationResolver;
+  actionConfirmationResolver = null;
+  resolve(actionConfirmDialog.returnValue === 'confirm');
+});
+
+async function shareOrderCode(code) {
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ text: code });
+      return 'shared';
+    } catch (error) {
+      if (error.name === 'AbortError' || typeof navigator.clipboard?.writeText !== 'function') {
+        throw error;
+      }
+      console.warn('Le partage natif a échoué, copie du code à la place :', error);
+    }
+  }
+  if (typeof navigator.clipboard?.writeText !== 'function') {
+    throw new Error('Le partage et la copie du code ne sont pas disponibles sur cet appareil.');
+  }
+  await navigator.clipboard.writeText(code);
+  return 'copied';
 }
 
 function formatPrice(priceCents) {
@@ -668,9 +714,9 @@ function makeCustomerOrderCard(order) {
   const copyButton = document.createElement('button');
   copyButton.type = 'button';
   copyButton.className = 'vl-button vl-button-secondary';
-  copyButton.dataset.orderAction = 'copy';
+  copyButton.dataset.orderAction = 'share';
   copyButton.dataset.orderCode = order.code;
-  copyButton.textContent = 'Copier le code';
+  copyButton.textContent = 'Partager le code';
   actions.append(copyButton);
   if (order.status === 'pending') {
     const cancelButton = document.createElement('button');
@@ -1708,9 +1754,7 @@ function renderSearchSuggestions(query = productSearch.value) {
     option.addEventListener('click', () => {
       productSearch.value = suggestion;
       updateSearchClearButton();
-      persistSearchDraft(suggestion, suggestion.trim() !== appliedSearchTerm);
-      hideSearchSuggestions();
-      productSearch.focus();
+      submitProductSearch();
     });
     row.append(option);
 
@@ -2396,7 +2440,13 @@ editProductForm.addEventListener('submit', async (event) => {
 });
 
 deleteProductButton.addEventListener('click', async () => {
-  if (!currentProduct || !window.confirm(`Supprimer « ${currentProduct.title} » et toutes ses images ?`)) return;
+  if (!currentProduct) return;
+  const confirmed = await showActionConfirmation({
+    title: 'Supprimer ce produit ?',
+    message: `Supprimer « ${currentProduct.title} » et toutes ses images ?`,
+    confirmLabel: 'Supprimer'
+  });
+  if (!confirmed) return;
   deleteProductButton.disabled = true;
   try {
     await panelAuth.request(
@@ -2493,6 +2543,29 @@ openCheckoutButton.addEventListener('click', () => {
   checkoutDialog.showModal();
 });
 document.getElementById('close-checkout').addEventListener('click', () => checkoutDialog.close());
+document.getElementById('close-order-success').addEventListener('click', () => orderSuccessDialog.close());
+document.getElementById('dismiss-order-success').addEventListener('click', () => orderSuccessDialog.close());
+shareOrderSuccessCodeButton.addEventListener('click', async () => {
+  const code = normalizeOrderCode(orderSuccessCode.textContent);
+  if (!code) return;
+  try {
+    const result = await shareOrderCode(code);
+    setMessage(
+      document.getElementById('order-success-share-message'),
+      result === 'copied'
+        ? 'Code copié. Colle-le dans Snapchat pour me l’envoyer.'
+        : 'Code partagé. Envoie-le-moi sur Snapchat pour confirmer ta commande.'
+    );
+  } catch (error) {
+    if (error.name === 'AbortError') return;
+    console.error('Impossible de partager le code de commande :', error);
+    setMessage(
+      document.getElementById('order-success-share-message'),
+      'Le partage a échoué. Réessaie ou copie le code affiché.',
+      true
+    );
+  }
+});
 checkoutForm.addEventListener('change', updateCheckoutTotals);
 checkoutForm.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -2554,6 +2627,12 @@ checkoutForm.addEventListener('submit', async (event) => {
     }
     checkoutDialog.close();
     await loadCustomerOrderHistory();
+    orderSuccessCode.textContent = orderCode;
+    orderSuccessMessage.textContent = fulfillment === 'delivery'
+      ? 'Ta commande est enregistrée. Partage ce code avec moi sur Snapchat pour que nous puissions organiser la livraison.'
+      : 'Ta commande est enregistrée. Partage ce code avec moi sur Snapchat pour que nous puissions organiser le retrait à Boudry.';
+    setMessage(document.getElementById('order-success-share-message'), '');
+    orderSuccessDialog.showModal();
     if (orderMessage) setMessage(cartMessage, orderMessage, true);
   } catch (error) {
     console.error('Impossible de passer la commande :', error);
@@ -2571,55 +2650,27 @@ cartOrderHistoryList.addEventListener('click', async (event) => {
   const order = customerOrderHistory.find((entry) => entry.code === code);
   if (!code || !order) return;
 
-  if (button.dataset.orderAction === 'copy') {
-    const shareData = {
-      title: 'Commande VitaLoad',
-      text: `Bonjour, voici le code de ma commande VitaLoad : ${code}.`,
-      url: window.location.href
-    };
+  if (button.dataset.orderAction === 'share') {
     try {
-      if (typeof navigator.share === 'function') {
-        await navigator.share(shareData);
-        setMessage(
-          cartOrderHistoryMessage,
-          order.status === 'completed'
-            ? ''
-            : 'Vous pouvez m’envoyer le code sur Snapchat au compte test123 pour l’instant.'
-        );
-      } else {
-        await navigator.clipboard.writeText(code);
-        setMessage(
-          cartOrderHistoryMessage,
-          order.status === 'completed'
-            ? ''
-            : 'Code copié. Vous pouvez me l’envoyer sur Snapchat au compte test123 pour l’instant.'
-        );
-      }
+      const result = await shareOrderCode(code);
+      setMessage(cartOrderHistoryMessage, result === 'copied'
+        ? 'Code copié. Colle-le dans Snapchat pour me l’envoyer.'
+        :         'Code partagé. Envoie-le-moi sur Snapchat pour confirmer ta commande.');
     } catch (error) {
       if (error.name === 'AbortError') return;
       console.error('Impossible de partager le code de commande :', error);
-      try {
-        await navigator.clipboard.writeText(code);
-        setMessage(
-          cartOrderHistoryMessage,
-          order.status === 'completed'
-            ? ''
-            : 'Code copié. Vous pouvez me l’envoyer sur Snapchat au compte test123 pour l’instant.'
-        );
-      } catch (copyError) {
-        console.error('Impossible de copier le code de commande :', copyError);
-        setMessage(
-          cartOrderHistoryMessage,
-          'Le partage a échoué et le code n’a pas pu être copié.',
-          true
-        );
-      }
+      setMessage(cartOrderHistoryMessage, 'Le partage a échoué. Réessaie ou copie le code affiché.', true);
     }
     return;
   }
 
   if (button.dataset.orderAction !== 'cancel' || order.status !== 'pending') return;
-  if (!window.confirm(`Annuler la commande ${code} ? Les quantités seront remises en stock.`)) return;
+  const confirmed = await showActionConfirmation({
+    title: 'Annuler cette commande ?',
+    message: `Annuler la commande ${code} ? Les quantités seront remises en stock.`,
+    confirmLabel: 'Annuler la commande'
+  });
+  if (!confirmed) return;
   button.disabled = true;
   try {
     const response = await fetch(window.config.getApiUrl(

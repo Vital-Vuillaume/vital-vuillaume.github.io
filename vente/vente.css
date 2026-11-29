@@ -7,7 +7,8 @@
 }
 
 .vente-main:has(.catalog-sticky-bar.is-cart-view) {
-  row-gap: 0;
+  row-gap: 30px;
+  align-content: start;
 }
 
 #catalog-view {
@@ -45,8 +46,11 @@
 }
 
 .catalog-sticky-bar.is-cart-view {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
+  display: block;
+}
+
+.catalog-sticky-bar.is-cart-view .catalog-search-actions {
+  width: 100%;
 }
 
 .catalog-sticky-bar.is-cart-view .catalog-filter-shortcut {
@@ -391,6 +395,7 @@
 }
 
 .catalog-filter-button {
+  flex: 0 0 auto;
   min-height: 42px;
   padding: 8px 14px;
   border: 1px solid #34445f;
@@ -400,6 +405,7 @@
   font: inherit;
   font-size: 0.9rem;
   font-weight: 650;
+  white-space: nowrap;
   cursor: pointer;
   transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
 }
@@ -617,6 +623,29 @@
   box-shadow: 0 24px 80px #0006;
 }
 
+.order-notice-dialog {
+  width: min(520px, 94vw);
+}
+
+.order-success-code-label {
+  margin: 0;
+  color: #aab8d0;
+}
+
+.order-success-code {
+  display: block;
+  padding: 14px;
+  border: 1px solid #34445f;
+  border-radius: 10px;
+  background: #09101c;
+  color: #f1f5ff;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 .product-form-dialog::backdrop {
   background: #020617;
 }
@@ -664,6 +693,11 @@
 .cart-order-history-heading h3 {
   margin: 0;
   color: #f1f5ff;
+}
+
+.cart-order-history-help {
+  margin: 0;
+  color: #aab8d0;
 }
 
 #cart-order-history-message {
@@ -1960,6 +1994,14 @@ html.product-dialog-open body {
 }
 
 @media (max-width: 1010px) {
+  .catalog-toolbar {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 1fr);
+  }
+
+  .catalog-sort-options {
+    grid-column: 1 / -1;
+  }
+
   .product-grid:not(.recently-viewed-grid) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2006,7 +2048,7 @@ html.product-dialog-open body {
   }
 
   .recently-viewed-grid {
-    grid-auto-columns: calc((100% - 96px) / 2);
+    grid-auto-columns: calc((100% - 24px) / 2);
   }
 
   .recently-viewed-grid > .product-card {

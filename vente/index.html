@@ -6,10 +6,10 @@
     <meta name="description" content="Découvrez les produits proposés sur VitaLoad Vente.">
     <link rel="icon" type="image/svg+xml" href="../frontend/images/icon.svg">
     <link rel="stylesheet" href="../frontend/css/style.css?v=site-footer-bottom-spacing-v4">
-    <link rel="stylesheet" href="./vente.css?v=sale-two-column-shrink-v7">
+    <link rel="stylesheet" href="./vente.css?v=sale-cart-recent-card-size-v3">
     <script defer src="../frontend/js/ipOrigins.js"></script>
     <script defer src="../frontend/js/script.js?v=site-footer-bottom-spacing-v4"></script>
-    <script defer src="./vente.js?v=sale-full-square-image-v1"></script>
+    <script defer src="./vente.js?v=sale-order-share-dialog-v2"></script>
     <title>VitaLoad · Vente</title>
   </head>
   <body class="vente-page vl-modern-page">
@@ -191,6 +191,9 @@
             <div class="cart-order-history-heading">
               <h3 id="cart-order-history-title">Mes commandes</h3>
             </div>
+            <p class="cart-order-history-help">
+              Pour confirmer ta commande et organiser le retrait ou la livraison, partage son code avec moi sur Snapchat.
+            </p>
             <p id="cart-order-history-message" class="vente-message" role="status" aria-live="polite"></p>
             <div id="cart-order-history-list" class="cart-order-history-list" role="list" aria-label="Historique des commandes"></div>
           </section>
@@ -280,6 +283,40 @@
           </div>
           <div class="vente-form-actions">
             <button id="submit-order" class="vl-button" type="submit">Confirmer la commande</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog id="order-success-dialog" class="product-form-dialog order-notice-dialog" aria-labelledby="order-success-title">
+        <div class="vente-form">
+          <div class="vente-form-heading">
+            <div>
+              <p class="vente-eyebrow">Commande enregistrée</p>
+              <h2 id="order-success-title">Merci pour ta commande !</h2>
+            </div>
+            <button id="close-order-success" class="product-form-close" type="button" aria-label="Fermer">×</button>
+          </div>
+          <p id="order-success-message"></p>
+          <p class="order-success-code-label">Ton code de commande</p>
+          <code id="order-success-code" class="order-success-code"></code>
+          <p id="order-success-share-message" class="vente-message" role="status" aria-live="polite"></p>
+          <div class="vente-form-actions">
+            <button id="share-order-success-code" class="vl-button" type="button">Partager le code</button>
+            <button id="dismiss-order-success" class="vl-button vl-button-secondary" type="button">Continuer</button>
+          </div>
+        </div>
+      </dialog>
+
+      <dialog id="action-confirm-dialog" class="product-form-dialog order-notice-dialog" aria-labelledby="action-confirm-title">
+        <form method="dialog" class="vente-form">
+          <div class="vente-form-heading">
+            <h2 id="action-confirm-title"></h2>
+            <button class="product-form-close" type="submit" value="cancel" aria-label="Fermer">×</button>
+          </div>
+          <p id="action-confirm-message"></p>
+          <div class="vente-form-actions">
+            <button class="vl-button vl-button-secondary" type="submit" value="cancel">Annuler</button>
+            <button id="action-confirm-submit" class="vl-button vl-button-danger" type="submit" value="confirm">Confirmer</button>
           </div>
         </form>
       </dialog>
