@@ -6,10 +6,10 @@
     <meta name="description" content="Découvrez les produits proposés sur VitaLoad Vente.">
     <link rel="icon" type="image/svg+xml" href="../frontend/images/icon.svg">
     <link rel="stylesheet" href="../frontend/css/style.css?v=site-footer-bottom-spacing-v4">
-    <link rel="stylesheet" href="./vente.css?v=sale-cart-recent-card-size-v3">
+    <link rel="stylesheet" href="./vente.css?v=sale-orders-code-search-v1">
     <script defer src="../frontend/js/ipOrigins.js"></script>
     <script defer src="../frontend/js/script.js?v=site-footer-bottom-spacing-v4"></script>
-    <script defer src="./vente.js?v=sale-order-share-dialog-v2"></script>
+    <script defer src="./vente.js?v=sale-orders-code-search-v1"></script>
     <title>VitaLoad · Vente</title>
   </head>
   <body class="vente-page vl-modern-page">
@@ -211,6 +211,11 @@
               <h2 id="orders-title">Commandes reçues</h2>
             </div>
           </div>
+          <label class="vente-field orders-search-control" for="orders-search">
+            Rechercher par code de commande
+            <input id="orders-search" type="search" autocomplete="off" placeholder="Saisir un code de commande">
+          </label>
+          <p id="orders-search-no-results" class="orders-empty" role="status" hidden>Aucune commande ne correspond à ce code.</p>
           <p id="orders-message" class="vente-message" role="status" aria-live="polite"></p>
           <div class="order-groups">
             <section class="order-group" aria-labelledby="pending-orders-title">

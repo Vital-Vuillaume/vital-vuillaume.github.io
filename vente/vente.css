@@ -982,6 +982,14 @@
   display: none;
 }
 
+.orders-search-control {
+  width: min(100%, 560px);
+}
+
+.orders-search-control input {
+  min-height: 48px;
+}
+
 .order-code-panel {
   display: flex;
   align-items: center;

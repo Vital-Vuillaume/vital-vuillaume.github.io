@@ -48,6 +48,8 @@ const cancelledOrdersList = document.getElementById('cancelled-orders-list');
 const pendingOrdersEmpty = document.getElementById('pending-orders-empty');
 const completedOrdersEmpty = document.getElementById('completed-orders-empty');
 const cancelledOrdersEmpty = document.getElementById('cancelled-orders-empty');
+const ordersSearchInput = document.getElementById('orders-search');
+const ordersSearchNoResults = document.getElementById('orders-search-no-results');
 const addProductToCartButton = document.getElementById('add-product-to-cart');
 const addToCartLabel = document.getElementById('add-to-cart-label');
 const addToCartMessage = document.getElementById('add-to-cart-message');
@@ -927,7 +929,9 @@ function renderOrderList(orders) {
   };
   for (const list of Object.values(orderLists)) list.replaceChildren();
 
-  for (const order of orders) {
+  const searchTerm = ordersSearchInput.value.trim().toUpperCase();
+  const matchingOrders = orders.filter((order) => String(order.code || '').toUpperCase().includes(searchTerm));
+  for (const order of matchingOrders) {
     const list = orderLists[order.status];
     if (!list) throw new Error('Le serveur a renvoyé un statut de commande invalide.');
 
@@ -994,9 +998,15 @@ function renderOrderList(orders) {
     list.append(card);
   }
 
-  pendingOrdersEmpty.hidden = pendingOrdersList.childElementCount > 0;
-  completedOrdersEmpty.hidden = completedOrdersList.childElementCount > 0;
-  cancelledOrdersEmpty.hidden = cancelledOrdersList.childElementCount > 0;
+  const hasSearch = Boolean(searchTerm);
+  ordersSearchNoResults.hidden = !hasSearch || matchingOrders.length > 0;
+  for (const [list, emptyMessage] of [
+    [pendingOrdersList, pendingOrdersEmpty],
+    [completedOrdersList, completedOrdersEmpty],
+    [cancelledOrdersList, cancelledOrdersEmpty]
+  ]) {
+    emptyMessage.hidden = hasSearch || list.childElementCount > 0;
+  }
 }
 
 async function loadAdminOrders() {
@@ -2718,6 +2728,7 @@ ordersView.addEventListener('click', (event) => {
   if (!(button instanceof HTMLButtonElement) || !button.dataset.completeOrder) return;
   markOrderComplete(button.dataset.completeOrder, button);
 });
+ordersSearchInput.addEventListener('input', () => renderOrderList(adminOrders));
 addProductToCartButton.addEventListener('click', addCurrentProductToCart);
 productCartQuantity.addEventListener('input', updateAddToCartButton);
 cartItemsList.addEventListener('click', handleShoppingCartAction);
