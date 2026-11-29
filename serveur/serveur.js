@@ -98,51 +98,56 @@ function updateEditorState(message) {
   );
 }
 
+function renderChanges(data) {
+  changesList.replaceChildren();
+  changesCount.textContent = String(data.changes.length);
+  applyChangesButton.disabled = data.changes.length === 0 || changesInProgress;
+  discardChangesButton.disabled = data.changes.length === 0 || changesInProgress;
+  applyChangesButton.classList.toggle('is-update-pending', data.changes.length > 0);
+  applyChangesButton.classList.toggle('is-update-current', data.changes.length === 0);
+
+  for (const change of data.changes) {
+    const row = document.createElement('li');
+    row.className = 'change-item';
+    const action = document.createElement('span');
+    action.className = `change-action is-${change.action}`;
+    action.textContent = change.action === 'added' ? 'Ajouté' :
+      change.action === 'modified' ? 'Modifié' : 'Supprimé';
+    const changedPath = document.createElement('span');
+    changedPath.className = 'change-path';
+    changedPath.textContent = change.path;
+    changedPath.title = change.path;
+    const kind = document.createElement('span');
+    kind.className = 'change-kind';
+    kind.textContent = change.type === 'directory' ? 'Dossier' :
+      change.type === 'file' ? formatSize(change.sizeBytes) : 'Élément';
+    const undoButton = document.createElement('button');
+    undoButton.type = 'button';
+    undoButton.className = 'vl-button vl-button-secondary change-undo';
+    undoButton.textContent = change.action === 'deleted' ? 'Restaurer' : 'Annuler';
+    undoButton.setAttribute(
+      'aria-label',
+      `${change.action === 'deleted' ? 'Restaurer' : 'Annuler'} ${change.path}`
+    );
+    undoButton.addEventListener('click', () => discardChange(change, undoButton));
+    row.append(action, changedPath, kind, undoButton);
+    changesList.append(row);
+  }
+
+  const excludedCount = data.excludedCount || 0;
+  changesMessage.classList.remove('is-error', 'is-success');
+  changesMessage.textContent = data.changes.length === 0
+    ? excludedCount > 0
+      ? `${excludedCount} élément(s) inaccessible(s) sont exclus du brouillon.`
+      : 'Aucun changement en attente.'
+    : `${data.changes.length} changement(s) prêt(s) à être appliqué(s).` +
+      (excludedCount > 0 ? ` ${excludedCount} élément(s) inaccessible(s) sont exclus.` : '');
+}
+
 async function loadChanges() {
   try {
     const data = await panelAuth.request('/vital/api/panel/serveur/changes');
-    changesList.replaceChildren();
-    changesCount.textContent = String(data.changes.length);
-    applyChangesButton.disabled = data.changes.length === 0 || changesInProgress;
-    discardChangesButton.disabled = data.changes.length === 0 || changesInProgress;
-    applyChangesButton.classList.toggle('is-update-pending', data.changes.length > 0);
-    applyChangesButton.classList.toggle('is-update-current', data.changes.length === 0);
-
-    for (const change of data.changes) {
-      const row = document.createElement('li');
-      row.className = 'change-item';
-      const action = document.createElement('span');
-      action.className = `change-action is-${change.action}`;
-      action.textContent = change.action === 'added' ? 'Ajouté' :
-        change.action === 'modified' ? 'Modifié' : 'Supprimé';
-      const changedPath = document.createElement('span');
-      changedPath.className = 'change-path';
-      changedPath.textContent = change.path;
-      changedPath.title = change.path;
-      const kind = document.createElement('span');
-      kind.className = 'change-kind';
-      kind.textContent = change.type === 'directory' ? 'Dossier' :
-        change.type === 'file' ? formatSize(change.sizeBytes) : 'Élément';
-      const undoButton = document.createElement('button');
-      undoButton.type = 'button';
-      undoButton.className = 'vl-button vl-button-secondary change-undo';
-      undoButton.textContent = change.action === 'deleted' ? 'Restaurer' : 'Annuler';
-      undoButton.setAttribute(
-        'aria-label',
-        `${change.action === 'deleted' ? 'Restaurer' : 'Annuler'} ${change.path}`
-      );
-      undoButton.addEventListener('click', () => discardChange(change, undoButton));
-      row.append(action, changedPath, kind, undoButton);
-      changesList.append(row);
-    }
-
-    changesMessage.classList.remove('is-error', 'is-success');
-    changesMessage.textContent = data.changes.length === 0
-      ? data.excludedCount > 0
-        ? `${data.excludedCount} élément(s) inaccessible(s) sont exclus du brouillon.`
-        : 'Aucun changement en attente.'
-      : `${data.changes.length} changement(s) prêt(s) à être appliqué(s).` +
-        (data.excludedCount > 0 ? ` ${data.excludedCount} élément(s) inaccessible(s) sont exclus.` : '');
+    renderChanges(data);
   } catch (error) {
     changesMessage.classList.add('is-error');
     changesMessage.textContent = error.message || 'Impossible de charger les changements.';
@@ -391,7 +396,7 @@ async function downloadEntry(itemPath, type, archiveName) {
   }
 }
 
-async function loadDirectory(directory = currentPath) {
+async function loadDirectory(directory = currentPath, refreshChanges = true) {
   pageError.textContent = '';
   if (hasUnsavedChanges() && parentPath(selectedFile) !== directory) {
     const confirmed = await confirmDiscardChanges();
@@ -415,7 +420,7 @@ async function loadDirectory(directory = currentPath) {
 
     for (const entry of entries) fileList.append(renderEntry(entry));
     emptyState.hidden = entries.length !== 0;
-    await loadChanges();
+    if (refreshChanges) await loadChanges();
     return true;
   } catch (error) {
     showError(error);
@@ -444,7 +449,8 @@ async function refreshExplorer() {
       if (confirmed === null) return;
     }
 
-    await panelAuth.request('/vital/api/panel/serveur/discard', { method: 'POST' });
+    const discardResult = await panelAuth.request('/vital/api/panel/serveur/discard', { method: 'POST' });
+    renderChanges({ changes: [], excludedCount: discardResult.excludedCount });
 
     if (selectedFile) {
       try {
@@ -460,8 +466,8 @@ async function refreshExplorer() {
       }
     }
 
-    if (!(await loadDirectory(currentPath))) {
-      await loadDirectory('');
+    if (!(await loadDirectory(currentPath, false))) {
+      await loadDirectory('', false);
     }
     uploadMessage.textContent = 'Explorateur actualisé depuis les fichiers du serveur.';
   } catch (error) {
