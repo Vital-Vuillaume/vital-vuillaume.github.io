@@ -878,6 +878,7 @@ body.player-open {
   height: 100dvh;
   max-height: none;
   aspect-ratio: auto;
+  border: 0;
   border-radius: 0;
   background: #000;
 }
@@ -886,6 +887,7 @@ body.player-open {
   width: 100%;
   height: 100%;
   max-height: none;
+  border-radius: 0;
   background: #000;
 }
 
@@ -1918,6 +1920,8 @@ body.player-open {
 .video-player-frame {
   position: relative;
   max-height: min(68dvh, 820px);
+  border: 1px solid #ffffff14;
+  border-radius: 14px;
   background:
     radial-gradient(ellipse at 50% 45%, #101e30, #02050a 74%);
   box-shadow: 0 18px 48px #0008;
@@ -1925,6 +1929,10 @@ body.player-open {
 
 .video-player-frame #player-message {
   display: none;
+}
+
+#video-player {
+  border-radius: 14px;
 }
 
 .video-player-controls {
@@ -2395,6 +2403,11 @@ body.player-open {
 
   .video-player-frame {
     max-height: 54dvh;
+    border-radius: 8px;
+  }
+
+  #video-player {
+    border-radius: 8px;
   }
 
   .video-player-controls {
