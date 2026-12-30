@@ -1025,7 +1025,7 @@ function updateUploadDestinationCopy() {
   const isSharedDestination = canManageSharedVideos && uploadDestination.value === 'shared';
   uploadEyebrow.textContent = isSharedDestination ? 'Bibliothèque publique' : 'Bibliothèque personnelle';
   uploadStorageLabel.textContent = isSharedDestination
-    ? 'Bibliothèque publique · quota serveur 20 Gio'
+    ? 'Bibliothèque publique · quota serveur 50 Gio'
     : 'Enregistré uniquement dans ce navigateur';
   uploadSubmit.textContent = isSharedDestination
     ? 'Importer et partager'
