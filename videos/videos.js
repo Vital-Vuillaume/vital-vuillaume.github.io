@@ -86,12 +86,17 @@ const videoPlayer = document.getElementById('video-player');
 const playerTitle = document.getElementById('player-title');
 const playerSubtitle = document.getElementById('player-subtitle');
 const playerKind = document.getElementById('player-kind');
+const fullscreenPlayerTitle = document.getElementById('fullscreen-player-title');
+const fullscreenPlayerName = document.getElementById('fullscreen-player-name');
+const fullscreenPlayerMeta = document.getElementById('fullscreen-player-meta');
 const playerShareNote = document.getElementById('player-share-note');
 const playerMessage = document.getElementById('player-message');
 const playerShell = document.querySelector('.player-shell');
 const vitaLoadSiteHeader = document.querySelector('.vl-site-header');
 const vitaLoadSiteFooter = document.querySelector('.vl-site-footer');
 const playPauseButton = document.getElementById('player-play-pause');
+const rewind10Button = document.getElementById('player-rewind-10');
+const forward10Button = document.getElementById('player-forward-10');
 const seekInput = document.getElementById('player-seek');
 const currentTimeLabel = document.getElementById('player-current-time');
 const durationLabel = document.getElementById('player-duration');
@@ -144,6 +149,10 @@ const movieCovers = new Map();
 const movieCoverPreviewUrls = new Map();
 const coverObjectUrls = new Map();
 const panelAuth = window.VitaLoadPanelAuth;
+const hasDirectPlayerRoute = new URLSearchParams(window.location.search).has('vl-source') &&
+  new URLSearchParams(window.location.search).has('vl-collection') &&
+  new URLSearchParams(window.location.search).has('vl-episode');
+if (hasDirectPlayerRoute) document.documentElement.classList.add('player-route-loading');
 
 function isPlaybackInterrupted(error) {
   return error?.name === 'AbortError';
@@ -154,10 +163,15 @@ function clearFullscreenControlsTimer() {
   fullscreenControlsTimer = undefined;
 }
 
+function hasTouchInput() {
+  return window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+}
+
 function showFullscreenControls() {
   clearFullscreenControlsTimer();
   playerShell.classList.remove('fullscreen-controls-hidden');
-  if (document.fullscreenElement === playerShell) {
+  if (document.fullscreenElement === playerShell &&
+      !(hasTouchInput() && videoPlayer.paused)) {
     fullscreenControlsTimer = window.setTimeout(() => {
       playerShell.classList.add('fullscreen-controls-hidden');
     }, 2500);
@@ -2541,6 +2555,16 @@ function updatePlayPauseButton() {
   playPauseButton.title = isPlaying ? 'Mettre en pause' : 'Lire';
 }
 
+function skipPlayback(seconds) {
+  if (!Number.isFinite(videoPlayer.duration) || videoPlayer.duration <= 0) return;
+  videoPlayer.currentTime = Math.min(
+    videoPlayer.duration,
+    Math.max(0, videoPlayer.currentTime + seconds)
+  );
+  updatePlayerProgress();
+  showFullscreenControls();
+}
+
 function updatePlayerProgress() {
   currentTimeLabel.textContent = formatPlaybackTime(videoPlayer.currentTime);
   durationLabel.textContent = formatPlaybackTime(videoPlayer.duration);
@@ -2617,6 +2641,15 @@ async function showEpisode(index, shouldPlay = false) {
   playerSubtitle.textContent = currentCollection.type === 'series'
     ? `${episode.seasonName} · Épisode ${episode.episodeOrder} · ${episode.title}`
     : episode.fileName;
+  fullscreenPlayerName.textContent = currentCollection.title;
+  if (currentCollection.type === 'series') {
+    fullscreenPlayerMeta.textContent =
+      `${episode.seasonName || `Saison ${episode.seasonOrder}`} · Épisode ${episode.episodeOrder}`;
+    fullscreenPlayerMeta.hidden = false;
+  } else {
+    fullscreenPlayerMeta.textContent = '';
+    fullscreenPlayerMeta.hidden = true;
+  }
   if (currentCollection.type === 'series') {
     seasonSelect.value = String(episode.seasonOrder);
     updateEpisodeOptions(episodes);
@@ -2679,9 +2712,19 @@ async function openPlayer(collection, source, collections, episodeId = null, sho
   currentCollection = collection;
   currentSource = source;
   const episodes = sortedEpisodes(collection);
-  const selectedIndex = episodeId
+  let selectedIndex = episodeId
     ? episodes.findIndex((episode) => episode.id === episodeId)
-    : 0;
+    : -1;
+  if (selectedIndex < 0 && !episodeId) {
+    let latestProgress = null;
+    for (let index = 0; index < episodes.length; index += 1) {
+      const progress = readPlaybackProgress(source, episodes[index].id);
+      if (progress && (!latestProgress || progress.updatedAt > latestProgress.updatedAt)) {
+        latestProgress = { index, updatedAt: progress.updatedAt };
+      }
+    }
+    selectedIndex = latestProgress?.index ?? 0;
+  }
   currentEpisodeIndex = selectedIndex >= 0 ? selectedIndex : 0;
   currentCatalog = collections;
   renderPlayerRecommendations();
@@ -2689,20 +2732,28 @@ async function openPlayer(collection, source, collections, episodeId = null, sho
   fillEpisodeOptions();
   moveSiteHeaderIntoPlayer();
   document.body.classList.add('player-open');
+  document.documentElement.classList.add('player-open');
   if (!playerDialog.open) {
     try {
       playerDialog.showModal();
+      playerDialog.classList.add('is-opening');
       playerShell.focus({ preventScroll: true });
       updateSiteHeaderScrollbarGap();
     } catch (error) {
       restoreSiteHeader();
       document.body.classList.remove('player-open');
+      document.documentElement.classList.remove('player-open');
       throw error;
     }
   } else {
     updateSiteHeaderScrollbarGap();
   }
-  await showEpisode(currentEpisodeIndex, shouldPlay);
+  try {
+    await showEpisode(currentEpisodeIndex, shouldPlay);
+  } finally {
+    playerDialog.classList.remove('is-opening');
+    document.documentElement.classList.remove('player-route-loading');
+  }
 }
 
 async function openPlaybackFromUrl() {
@@ -2944,15 +2995,21 @@ document.getElementById('copy-player-link').addEventListener('click', () => {
 });
 playerDialog.addEventListener('close', () => {
   restoreSiteHeader();
+  playerDialog.classList.remove('is-opening');
   clearPlayerUrls();
   clearCoverObjectUrls(playerRecommendationsList);
   playerRecommendationsList.replaceChildren();
   playerRecommendations.hidden = true;
   clearPlaybackUrl();
   document.body.classList.remove('player-open');
+  document.documentElement.classList.remove('player-open');
+  document.documentElement.classList.remove('player-route-loading');
 });
-playerDialog.addEventListener('click', (event) => {
-  if (event.target === playerDialog) playerDialog.close();
+playerDialog.addEventListener('cancel', (event) => {
+  event.preventDefault();
+  if (document.fullscreenElement === playerShell) {
+    void document.exitFullscreen();
+  }
 });
 seasonSelect.addEventListener('change', async () => {
   savePlaybackProgress(true);
@@ -2994,6 +3051,8 @@ seekInput.addEventListener('input', () => {
   if (!Number.isFinite(videoPlayer.duration) || videoPlayer.duration <= 0) return;
   videoPlayer.currentTime = Number(seekInput.value) / 1000 * videoPlayer.duration;
 });
+rewind10Button.addEventListener('click', () => skipPlayback(-10));
+forward10Button.addEventListener('click', () => skipPlayback(10));
 muteButton.addEventListener('click', () => {
   videoPlayer.muted = !videoPlayer.muted;
   if (!videoPlayer.muted && videoPlayer.volume === 0) videoPlayer.volume = 0.5;
@@ -3023,18 +3082,70 @@ document.getElementById('fullscreen-button').addEventListener('click', async () 
     setMessage(playerMessage, `Plein écran impossible : ${error.message}`, true);
   }
 });
+document.addEventListener('keydown', (event) => {
+  if (!playerDialog.open) return;
+  const target = event.target;
+  if (target instanceof HTMLInputElement ||
+      target instanceof HTMLTextAreaElement ||
+      target instanceof HTMLSelectElement ||
+      target instanceof HTMLButtonElement ||
+      (target instanceof HTMLElement && target.isContentEditable)) return;
+
+  if (event.code === 'KeyF') {
+    event.preventDefault();
+    if (document.fullscreenElement === playerShell) {
+      void document.exitFullscreen();
+    } else if (typeof playerShell.requestFullscreen === 'function') {
+      void playerShell.requestFullscreen().catch((error) => {
+        customFullscreenUnavailable = true;
+        updateVideoPlayerMode();
+        setMessage(playerMessage, `Plein écran impossible : ${error.message}`, true);
+      });
+    }
+    return;
+  }
+
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    if (document.fullscreenElement === playerShell) {
+      void document.exitFullscreen();
+    }
+    return;
+  }
+
+  if (event.code === 'ArrowRight') {
+    event.preventDefault();
+    skipPlayback(10);
+  } else if (event.code === 'ArrowLeft') {
+    event.preventDefault();
+    skipPlayback(-10);
+  } else if (event.code === 'Space') {
+    event.preventDefault();
+    if (videoPlayer.paused) {
+      void videoPlayer.play().catch((error) => {
+        if (!isPlaybackInterrupted(error)) {
+          setMessage(playerMessage, `Lecture impossible : ${error.message}`, true);
+        }
+      });
+    } else {
+      videoPlayer.pause();
+    }
+  }
+});
 playerShell.addEventListener('pointermove', showFullscreenControls);
 playerShell.addEventListener('pointerenter', showFullscreenControls);
 playerShell.addEventListener('keydown', showFullscreenControls);
 playerShell.addEventListener('pointerleave', () => {
   clearFullscreenControlsTimer();
-  if (document.fullscreenElement === playerShell) {
+  if (document.fullscreenElement === playerShell &&
+      !(hasTouchInput() && videoPlayer.paused)) {
     playerShell.classList.add('fullscreen-controls-hidden');
   }
 });
 window.addEventListener('blur', () => {
   clearFullscreenControlsTimer();
-  if (document.fullscreenElement === playerShell) {
+  if (document.fullscreenElement === playerShell &&
+      !(hasTouchInput() && videoPlayer.paused)) {
     playerShell.classList.add('fullscreen-controls-hidden');
   }
 });
@@ -3047,10 +3158,14 @@ document.addEventListener('fullscreenchange', () => {
     playerShell.classList.remove('fullscreen-controls-hidden');
   }
 });
-videoPlayer.addEventListener('play', updatePlayPauseButton);
+videoPlayer.addEventListener('play', () => {
+  updatePlayPauseButton();
+  showFullscreenControls();
+});
 videoPlayer.addEventListener('pause', () => {
   updatePlayPauseButton();
   savePlaybackProgress(true);
+  showFullscreenControls();
 });
 videoPlayer.addEventListener('timeupdate', updatePlayerProgress);
 videoPlayer.addEventListener('timeupdate', () => savePlaybackProgress());
@@ -3116,6 +3231,7 @@ videoPlayer.addEventListener('error', () => {
   try {
     await openPlaybackFromUrl();
   } catch (error) {
+    document.documentElement.classList.remove('player-route-loading');
     showVideoToast(error.message, true);
   }
 })();

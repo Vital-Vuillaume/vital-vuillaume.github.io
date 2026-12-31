@@ -1,6 +1,9 @@
-const ipServer = "178.38.128.23:443";
-// Change this value to "proxy" to route /vital/api requests through the PHP proxy.
-const apiMode = "proxy";
+const ipServer = "192.168.1.83:443";
+const apiMode = "direct";
+//const ipServer = "178.38.128.23:443";
+//const apiMode = "proxy";
+
+
 const proxyApiUrl = "https://rmbi.ch/vital/api/proxy.php";
 
 const port = ipServer.split(":")[1];

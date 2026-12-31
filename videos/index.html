@@ -7,10 +7,10 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="description" content="Bibliothèque de films et séries VitaLoad.">
     <link rel="stylesheet" href="../frontend/css/style.css?v=site-footer-bottom-spacing-v4">
-    <link rel="stylesheet" href="./videos.css?v=video-frame-fullscreen-border-v1">
+    <link rel="stylesheet" href="./videos.css?v=player-button-sizes-v9">
     <script defer src="../frontend/js/ipOrigins.js"></script>
     <script defer src="../frontend/js/script.js?v=site-footer-bottom-spacing-v4"></script>
-    <script defer src="./videos.js?v=shared-video-quota-50-gio-v1"></script>
+    <script defer src="./videos.js?v=player-route-scroll-v8"></script>
     <title>VitaLoad · Vidéos</title>
   </head>
   <body class="video-page vl-modern-page">
@@ -226,6 +226,10 @@
 
     <dialog id="video-player-dialog" class="video-player-dialog" aria-labelledby="player-title">
       <div class="player-shell" tabindex="-1">
+        <div id="fullscreen-player-title" class="fullscreen-player-title" aria-live="polite">
+          <strong id="fullscreen-player-name"></strong>
+          <span id="fullscreen-player-meta"></span>
+        </div>
         <header class="player-heading">
           <div>
             <p id="player-kind" class="videos-eyebrow">Lecture</p>
@@ -243,8 +247,22 @@
         <div class="video-player-frame">
           <video id="video-player" playsinline preload="metadata" crossorigin="anonymous" referrerpolicy="no-referrer"></video>
           <div class="video-player-controls" aria-label="Commandes de lecture">
+            <button id="player-rewind-10" class="player-icon-button player-skip-button" type="button" aria-label="Reculer de 10 secondes" title="Reculer de 10 secondes">
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M19.5 6.5A10 10 0 1 0 26 16"/>
+                <path d="m19.5 6.5 4.5.5M19.5 6.5l-.5-4"/>
+                <text x="16" y="20.5" text-anchor="middle">10</text>
+              </svg>
+            </button>
             <button id="player-play-pause" class="player-icon-button player-play-button" type="button" aria-label="Lire">
               <span aria-hidden="true">▶</span>
+            </button>
+            <button id="player-forward-10" class="player-icon-button player-skip-button" type="button" aria-label="Avancer de 10 secondes" title="Avancer de 10 secondes">
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M12.5 6.5A10 10 0 1 1 6 16"/>
+                <path d="m12.5 6.5-4.5.5M12.5 6.5l.5-4"/>
+                <text x="16" y="20.5" text-anchor="middle">10</text>
+              </svg>
             </button>
             <span id="player-current-time" class="player-time">0:00</span>
             <input id="player-seek" class="player-seek" type="range" min="0" max="1000" value="0" aria-label="Position de lecture">
