@@ -203,6 +203,7 @@ function openPlayerPage() {
   playerDialog.hidden = false;
   document.body.classList.add('player-open');
   document.documentElement.classList.add('player-open');
+  document.documentElement.classList.remove('player-route-loading');
   window.scrollTo({ top: 0, behavior: 'instant' });
   playerShell.focus({ preventScroll: true });
 }
@@ -2709,7 +2710,7 @@ async function showEpisode(index, shouldPlay = false) {
     ? 'Lien valable uniquement dans ce navigateur.'
     : 'Cette vidéo est accessible à tout le monde.';
   setMessage(playerMessage, '');
-  await applyCurrentCoverToPlayer();
+  void applyCurrentCoverToPlayer();
 
   if (currentSource === 'shared') {
     try {
@@ -2745,13 +2746,7 @@ async function showEpisode(index, shouldPlay = false) {
   updatePlayerProgress();
   updatePlayPauseButton();
   if (shouldPlay) {
-    try {
-      await videoPlayer.play();
-    } catch (error) {
-      if (generation === playbackGeneration && !isPlaybackInterrupted(error)) {
-        setMessage(playerMessage, `Lecture impossible : ${error.message}`, true);
-      }
-    }
+    videoPlayer.pause();
   }
 }
 
