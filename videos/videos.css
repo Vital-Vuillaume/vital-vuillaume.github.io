@@ -2720,7 +2720,7 @@ position: relative;
 .video-player-frame {
   display: grid;
   grid-template-rows: auto auto;
-  width: min(100%, 120.888dvh);
+  width: 100%;
   height: auto;
   max-height: none;
   margin-inline: auto;
