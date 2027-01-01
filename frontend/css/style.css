@@ -362,6 +362,7 @@ body.vl-modern-page {
   background-attachment: fixed;
   color: #e8eefc;
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  overflow-x: hidden;
 }
 
 body.vl-modern-page.vl-footer-layout {

@@ -7,10 +7,11 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="description" content="Bibliothèque de films et séries VitaLoad.">
     <link rel="stylesheet" href="../frontend/css/style.css?v=site-footer-bottom-spacing-v4">
-    <link rel="stylesheet" href="./videos.css?v=player-button-sizes-v9">
+    <link rel="stylesheet" href="./videos.css?v=backdrop-fade-v82">
     <script defer src="../frontend/js/ipOrigins.js"></script>
     <script defer src="../frontend/js/script.js?v=site-footer-bottom-spacing-v4"></script>
-    <script defer src="./videos.js?v=player-route-scroll-v8"></script>
+    <script defer src="../frontend/js/page-routes.js?v=shared-page-routes-v55"></script>
+    <script defer src="./videos.js?v=backdrop-fade-v82"></script>
     <title>VitaLoad · Vidéos</title>
   </head>
   <body class="video-page vl-modern-page">
@@ -224,7 +225,7 @@
 
     <div id="video-toast" class="video-toast" role="status" aria-live="polite" hidden></div>
 
-    <dialog id="video-player-dialog" class="video-player-dialog" aria-labelledby="player-title">
+    <section id="video-player-dialog" class="video-player-dialog" aria-labelledby="player-title" hidden>
       <div class="player-shell" tabindex="-1">
         <div id="fullscreen-player-title" class="fullscreen-player-title" aria-live="polite">
           <strong id="fullscreen-player-name"></strong>
@@ -244,7 +245,9 @@
             </button>
           </div>
         </header>
-        <div class="video-player-frame">
+        <div class="video-player-frame-wrap">
+          <div id="video-player-backdrop" class="video-player-backdrop" aria-hidden="true"></div>
+          <div class="video-player-frame">
           <video id="video-player" playsinline preload="metadata" crossorigin="anonymous" referrerpolicy="no-referrer"></video>
           <div class="video-player-controls" aria-label="Commandes de lecture">
             <button id="player-rewind-10" class="player-icon-button player-skip-button" type="button" aria-label="Reculer de 10 secondes" title="Reculer de 10 secondes">
@@ -286,6 +289,7 @@
           </div>
           <p id="player-message" class="video-message" role="status" aria-live="polite"></p>
         </div>
+        </div>
         <div id="player-episode-navigation" class="player-episode-navigation" hidden>
           <label class="player-option" id="season-option" hidden>
             <span>Saison</span>
@@ -305,6 +309,6 @@
           <div id="player-recommendations-list" class="video-library player-recommendations-list"></div>
         </section>
       </div>
-    </dialog>
+    </section>
   </body>
 </html>

@@ -691,25 +691,6 @@
   text-align: center;
 }
 
-.video-player-dialog {
-  width: min(1120px, calc(100% - 32px));
-  max-width: none;
-  max-height: calc(100dvh - 24px);
-  margin: auto;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid #34445f;
-  border-radius: 16px;
-  background: #0b1120;
-  color: #e8eefc;
-  box-shadow: 0 24px 80px #0008;
-}
-
-.video-player-dialog::backdrop {
-  background: #030712d9;
-  backdrop-filter: blur(5px);
-}
-
 .player-shell {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto auto auto;
@@ -727,6 +708,7 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+      z-index: 2;
   gap: 16px;
 }
 
@@ -741,6 +723,38 @@
   margin: 5px 0 0;
   color: #91a2bb;
   font-size: 0.78rem;
+}
+
+.video-player-frame-wrap {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  isolation: isolate;
+}
+
+.video-player-backdrop {
+  position: absolute;
+  z-index: 0;
+  inset: -28px;
+  border-radius: 32px;
+  background-image:
+    linear-gradient(#0b1a2d88, #0b1a2db3),
+    var(--player-cover-image, none);
+  background-position: center;
+  background-size: cover;
+  filter: blur(32px) saturate(1.12);
+  transform: scale(1.08);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    background-image 1.3s ease,
+    opacity 1.3s ease,
+    transform 1.3s ease;
+}
+
+.video-player-backdrop.is-ready {
+  opacity: 0.82;
+  transform: scale(1.08);
 }
 
 .video-player-frame {
@@ -760,7 +774,7 @@
   height: 100%;
   min-height: 0;
   object-fit: contain;
-  background: #030712;
+  background: #000000;
 }
 
 .video-player-controls {
@@ -897,11 +911,6 @@
   color: #fff;
 }
 
-html.player-open,
-body.player-open {
-  overflow: hidden;
-}
-
 html.player-route-loading,
 body.player-route-loading {
   overflow: hidden;
@@ -1028,13 +1037,6 @@ html.player-route-loading .vl-site-footer {
   display: none !important;
 }
 
-.video-page.vl-modern-page {
-  min-height: 100vh;
-  background:
-    radial-gradient(ellipse at 82% 4%, #123e5b55, transparent 34rem),
-    linear-gradient(180deg, #08111e 0%, #091321 42%, #070d17 100%);
-  color: #eef4ff;
-}
 
 .videos-main {
   display: flex;
@@ -2031,13 +2033,13 @@ html.player-route-loading .vl-site-footer {
 }
 
 .video-player-frame {
-  position: relative;
-  max-height: min(68dvh, 820px);
-  border: 1px solid #ffffff14;
-  border-radius: 14px;
-  background:
-    radial-gradient(ellipse at 50% 45%, #101e30, #02050a 74%);
-  box-shadow: 0 18px 48px #0008;
+position: relative;
+    max-height: min(68dvh, 820px);
+    border: 1px solid #ffffff14;
+    border-radius: 14px;
+    background: radial-gradient(ellipse at 50% 45%, #101e30, #02050a 74%);
+    box-shadow: 0 18px 48px #0008;
+    z-index: 1;
 }
 
 .video-player-frame #player-message {
@@ -2045,7 +2047,13 @@ html.player-route-loading .vl-site-footer {
 }
 
 #video-player {
-  border-radius: 14px;
+  position: relative;
+  z-index: 1;
+}
+
+.video-player-controls {
+  position: relative;
+  z-index: 2;
 }
 
 .video-player-controls {
@@ -2071,14 +2079,15 @@ html.player-route-loading .vl-site-footer {
 }
 
 .player-episode-navigation {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid #ffffff14;
-  border-radius: 12px;
-  background: #101c2a;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid #ffffff14;
+    border-radius: 12px;
+    background: #101c2a;
+  z-index: 2;
 }
 
 .player-episode-navigation .player-option {
@@ -2090,6 +2099,10 @@ html.player-route-loading .vl-site-footer {
   width: fit-content;
   min-width: 0;
   box-sizing: border-box;
+}
+
+.player-open {
+  overflow-x: hidden;
 }
 
 .player-option {
@@ -2571,21 +2584,11 @@ html.player-route-loading .vl-site-footer {
   }
 }
 
-.video-player-dialog {
-  inset: 0;
-  width: 100vw;
-  height: 100dvh;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-}
 
 .player-shell {
-  grid-template-rows: auto auto auto auto;
-  align-content: start;
-  min-height: 100%;
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+  align-content: stretch;
+  min-height: 0;
   height: auto;
   max-height: none;
   box-sizing: border-box;
@@ -2657,6 +2660,31 @@ html.player-route-loading .vl-site-footer {
 
 .player-shell.native-controls-player .video-player-controls {
   display: none;
+}
+
+#video-player-dialog {
+  position: relative;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+#video-player-dialog .player-shell {
+  width: 100%;
+  max-width: 1320px;
+  min-height: 0;
+  height: auto;
+  max-height: none;
+  margin: 0 auto;
+  padding: 0;
+  overflow: visible;
 }
 
 .player-recommendation {

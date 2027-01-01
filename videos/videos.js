@@ -82,6 +82,7 @@ const seriesEditorEyebrow = document.getElementById('series-editor-eyebrow');
 const seriesEditorHost = document.getElementById('series-editor-host');
 const videoToast = document.getElementById('video-toast');
 const playerDialog = document.getElementById('video-player-dialog');
+const videosMain = document.querySelector('.videos-main');
 const videoPlayer = document.getElementById('video-player');
 const playerTitle = document.getElementById('player-title');
 const playerSubtitle = document.getElementById('player-subtitle');
@@ -92,8 +93,6 @@ const fullscreenPlayerMeta = document.getElementById('fullscreen-player-meta');
 const playerShareNote = document.getElementById('player-share-note');
 const playerMessage = document.getElementById('player-message');
 const playerShell = document.querySelector('.player-shell');
-const vitaLoadSiteHeader = document.querySelector('.vl-site-header');
-const vitaLoadSiteFooter = document.querySelector('.vl-site-footer');
 const playPauseButton = document.getElementById('player-play-pause');
 const rewind10Button = document.getElementById('player-rewind-10');
 const forward10Button = document.getElementById('player-forward-10');
@@ -138,6 +137,8 @@ let playbackProgressSyncErrorReported = false;
 let playbackProgressSaveQueue = Promise.resolve();
 let autoplayNextPreferenceReady = Promise.resolve();
 let autoplayNextPreferenceSaveQueue = Promise.resolve();
+let playerPageScrollPosition = 0;
+let playerPageActive = false;
 const accountPlaybackProgress = new Map();
 let playbackProgressReady = Promise.resolve();
 let appDialogResolver;
@@ -192,36 +193,52 @@ function updateVideoPlayerMode() {
   }
 }
 
-function updateSiteHeaderScrollbarGap() {
-  if (!vitaLoadSiteHeader || vitaLoadSiteHeader.parentElement !== playerShell) return;
-  const scrollbarWidth = Math.max(0, playerDialog.offsetWidth - playerDialog.clientWidth);
-  playerShell.style.setProperty('--player-scrollbar-width', `${scrollbarWidth}px`);
+function openPlayerPage() {
+  if (!playerPageActive) {
+    playerPageScrollPosition = window.VitaLoadPageRoutes.saveScrollPosition('videoLibraryScrollY');
+  }
+  playerPageActive = true;
+  if (videosMain) videosMain.hidden = true;
+  if (videosMain) videosMain.classList.add('player-page-hidden');
+  playerDialog.hidden = false;
+  document.body.classList.add('player-open');
+  document.documentElement.classList.add('player-open');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  playerShell.focus({ preventScroll: true });
 }
 
-function moveSiteHeaderIntoPlayer() {
-  if (vitaLoadSiteHeader && vitaLoadSiteHeader.parentElement !== playerShell) {
-    playerShell.prepend(vitaLoadSiteHeader);
-    playerShell.classList.add('has-vitaload-header');
+function closePlayerPage(clearRoute = true) {
+  if (document.fullscreenElement === playerShell) {
+    document.exitFullscreen().catch(() => {});
   }
-  if (vitaLoadSiteFooter && vitaLoadSiteFooter.parentElement !== playerShell) {
-    playerShell.append(vitaLoadSiteFooter);
+  playerPageActive = false;
+  clearPlayerUrls();
+  clearCoverObjectUrls(playerRecommendationsList);
+  playerRecommendationsList.replaceChildren();
+  playerRecommendations.hidden = true;
+  document.getElementById('video-player-backdrop')?.classList.remove('is-ready');
+  playerDialog.hidden = true;
+  setPlayerCoverImage(null);
+  if (videosMain) videosMain.hidden = false;
+  if (videosMain) videosMain.classList.remove('player-page-hidden');
+  document.body.classList.remove('player-open');
+  document.documentElement.classList.remove('player-open');
+  if (clearRoute) {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('vl-source');
+    url.searchParams.delete('vl-collection');
+    url.searchParams.delete('vl-episode');
+    window.VitaLoadPageRoutes.closeView(
+      url.href,
+      'videoLibraryScrollY',
+      playerPageScrollPosition
+    );
+  } else {
+    window.VitaLoadPageRoutes.scrollToPosition(playerPageScrollPosition);
   }
-}
-
-function restoreSiteHeader() {
-  const headerIsInPlayer = vitaLoadSiteHeader?.parentElement === playerShell;
-  const footerIsInPlayer = vitaLoadSiteFooter?.parentElement === playerShell;
-  if (!headerIsInPlayer && !footerIsInPlayer) return;
-  if (headerIsInPlayer) {
-    document.body.prepend(vitaLoadSiteHeader);
-    playerShell.classList.remove('has-vitaload-header');
-    playerShell.style.removeProperty('--player-scrollbar-width');
-  }
-  if (footerIsInPlayer) document.body.append(vitaLoadSiteFooter);
 }
 
 updateVideoPlayerMode();
-window.addEventListener('resize', updateSiteHeaderScrollbarGap);
 
 function requestPromise(request) {
   return new Promise((resolve, reject) => {
@@ -1972,6 +1989,39 @@ async function attachCollectionCover(poster, collection, source) {
   }
 }
 
+let playerCoverImageUrl = '';
+
+function setPlayerCoverImage(blob) {
+  const backdrop = document.getElementById('video-player-backdrop');
+  if (!backdrop) return;
+  backdrop.classList.remove('is-ready');
+  if (playerCoverImageUrl) URL.revokeObjectURL(playerCoverImageUrl);
+  playerCoverImageUrl = '';
+  if (!blob) {
+    backdrop.style.removeProperty('--player-cover-image');
+    return;
+  }
+  playerCoverImageUrl = URL.createObjectURL(blob);
+  backdrop.style.setProperty('--player-cover-image', `url("${playerCoverImageUrl}")`);
+  window.requestAnimationFrame(() => {
+    window.requestAnimationFrame(() => backdrop.classList.add('is-ready'));
+  });
+}
+
+async function applyCurrentCoverToPlayer() {
+  try {
+    const cover = currentSource === 'local'
+      ? currentCollection?.cover || null
+      : currentCollection?.coverMimeType
+        ? await loadSharedCover(currentCollection.id)
+        : null;
+    setPlayerCoverImage(cover);
+  } catch (error) {
+    console.error('Impossible d’appliquer l’affiche floutée au lecteur :', error);
+    setPlayerCoverImage(null);
+  }
+}
+
 async function detectSuperadmin() {
   if (!panelAuth.getSessionId()) return;
   try {
@@ -2592,7 +2642,7 @@ function updatePlaybackUrl() {
   url.searchParams.set('vl-source', currentSource);
   url.searchParams.set('vl-collection', currentCollection.id);
   url.searchParams.set('vl-episode', episode.id);
-  window.history.replaceState(null, '', url);
+  window.VitaLoadPageRoutes.replaceUrl(url.href);
 }
 
 function clearPlaybackUrl() {
@@ -2603,7 +2653,7 @@ function clearPlaybackUrl() {
   url.searchParams.delete('vl-source');
   url.searchParams.delete('vl-collection');
   url.searchParams.delete('vl-episode');
-  window.history.replaceState(null, '', url);
+  window.VitaLoadPageRoutes.replaceUrl(url.href);
 }
 
 async function copyPlaybackUrl() {
@@ -2659,6 +2709,7 @@ async function showEpisode(index, shouldPlay = false) {
     ? 'Lien valable uniquement dans ce navigateur.'
     : 'Cette vidéo est accessible à tout le monde.';
   setMessage(playerMessage, '');
+  await applyCurrentCoverToPlayer();
 
   if (currentSource === 'shared') {
     try {
@@ -2730,24 +2781,20 @@ async function openPlayer(collection, source, collections, episodeId = null, sho
   renderPlayerRecommendations();
   playerKind.textContent = collection.type === 'series' ? 'Série' : 'Film';
   fillEpisodeOptions();
-  moveSiteHeaderIntoPlayer();
-  document.body.classList.add('player-open');
-  document.documentElement.classList.add('player-open');
-  if (!playerDialog.open) {
-    try {
-      playerDialog.showModal();
-      playerDialog.classList.add('is-opening');
-      playerShell.focus({ preventScroll: true });
-      updateSiteHeaderScrollbarGap();
-    } catch (error) {
-      restoreSiteHeader();
-      document.body.classList.remove('player-open');
-      document.documentElement.classList.remove('player-open');
-      throw error;
-    }
-  } else {
-    updateSiteHeaderScrollbarGap();
+  const routeParams = new URLSearchParams(window.location.search);
+  if (!routeParams.has('vl-source') && !routeParams.has('vl-collection') && !routeParams.has('vl-episode')) {
+    const routeUrl = new URL(window.location.href);
+    routeUrl.searchParams.set('vl-source', source);
+    routeUrl.searchParams.set('vl-collection', collection.id);
+    const firstEpisode = sortedEpisodes(collection)[selectedIndex];
+    if (firstEpisode) routeUrl.searchParams.set('vl-episode', firstEpisode.id);
+    window.VitaLoadPageRoutes.openView(
+      routeUrl.href,
+      'videoLibraryScrollY',
+      { playerViewScrollY: playerPageScrollPosition }
+    );
   }
+  openPlayerPage();
   try {
     await showEpisode(currentEpisodeIndex, shouldPlay);
   } finally {
@@ -2989,26 +3036,16 @@ localLibrary.addEventListener('click', handleCollectionAction);
 updateUploadCopy();
 resetSeasonRows();
 
-document.getElementById('close-player').addEventListener('click', () => playerDialog.close());
+document.getElementById('close-player').addEventListener('click', () => closePlayerPage());
 document.getElementById('copy-player-link').addEventListener('click', () => {
   void copyPlaybackUrl();
 });
-playerDialog.addEventListener('close', () => {
-  restoreSiteHeader();
-  playerDialog.classList.remove('is-opening');
-  clearPlayerUrls();
-  clearCoverObjectUrls(playerRecommendationsList);
-  playerRecommendationsList.replaceChildren();
-  playerRecommendations.hidden = true;
-  clearPlaybackUrl();
-  document.body.classList.remove('player-open');
-  document.documentElement.classList.remove('player-open');
-  document.documentElement.classList.remove('player-route-loading');
-});
-playerDialog.addEventListener('cancel', (event) => {
-  event.preventDefault();
-  if (document.fullscreenElement === playerShell) {
-    void document.exitFullscreen();
+window.addEventListener('popstate', () => {
+  const params = new URLSearchParams(window.location.search);
+  if (!params.has('vl-source') && !params.has('vl-collection') && !params.has('vl-episode')) {
+    if (playerPageActive) closePlayerPage(false);
+  } else if (!playerPageActive) {
+    openPlaybackFromUrl().catch((error) => showVideoToast(error.message, true));
   }
 });
 seasonSelect.addEventListener('change', async () => {
@@ -3083,7 +3120,7 @@ document.getElementById('fullscreen-button').addEventListener('click', async () 
   }
 });
 document.addEventListener('keydown', (event) => {
-  if (!playerDialog.open) return;
+  if (!playerPageActive) return;
   const target = event.target;
   if (target instanceof HTMLInputElement ||
       target instanceof HTMLTextAreaElement ||

@@ -1207,11 +1207,7 @@ function makeProductCard(product) {
     if (!new URLSearchParams(window.location.search).has('product')) {
       saveCatalogScrollPosition();
     }
-    history.pushState(
-      { ...getCurrentHistoryState(), catalogScrollY: getCatalogScrollPosition() },
-      '',
-      link.href
-    );
+    window.VitaLoadPageRoutes.openView(link.href, 'catalogScrollY');
     renderRoute();
     window.scrollTo({ top: 0, behavior: 'instant' });
   });
@@ -1530,8 +1526,8 @@ function updateCatalogUrl(pushHistory = false, removeProduct = false, exitFullPa
   const nextUrl = `${window.location.pathname}${search ? `?${search}` : ''}${window.location.hash}`;
   const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
   if (nextUrl === currentUrl) return;
-  if (pushHistory) history.pushState({}, '', nextUrl);
-  else history.replaceState(history.state, '', nextUrl);
+  if (pushHistory) window.VitaLoadPageRoutes.pushUrl(nextUrl);
+  else window.VitaLoadPageRoutes.replaceUrl(nextUrl);
 }
 
 function buildProductUrl(productId) {
@@ -1572,19 +1568,12 @@ function getCurrentHistoryState() {
 }
 
 function getCatalogScrollPosition() {
-  const savedPosition = Number(getCurrentHistoryState().catalogScrollY);
-  return Number.isFinite(savedPosition) && savedPosition >= 0
-    ? savedPosition
-    : catalogScrollPosition;
+  return window.VitaLoadPageRoutes.getScrollPosition('catalogScrollY', catalogScrollPosition);
 }
 
 function saveCatalogScrollPosition() {
   catalogScrollPosition = window.scrollY;
-  history.replaceState(
-    { ...getCurrentHistoryState(), catalogScrollY: catalogScrollPosition },
-    '',
-    window.location.href
-  );
+  window.VitaLoadPageRoutes.saveScrollPosition('catalogScrollY');
 }
 
 function syncCatalogControlsFromUrl() {
@@ -2045,7 +2034,7 @@ function renderRoute() {
   if (params.has('order')) {
     const legacyOrderCode = normalizeOrderCode(params.get('order'));
     if (legacyOrderCode) rememberLegacyOrderCode(legacyOrderCode);
-    history.replaceState(history.state, '', buildCartUrl());
+    window.VitaLoadPageRoutes.replaceUrl(buildCartUrl());
     params = new URLSearchParams(window.location.search);
   }
   const isOrdersView = params.get('orders') === '1';
@@ -2370,7 +2359,7 @@ createProductForm.addEventListener('submit', async (event) => {
     updateAttributeAddButton(createProductAttributes, addCreateAttributeButton);
     createProductDialog.close();
     await loadProducts();
-    history.pushState({}, '', buildProductUrl(createdProductId));
+    window.VitaLoadPageRoutes.openView(buildProductUrl(createdProductId), 'catalogScrollY');
     renderRoute();
     window.scrollTo({ top: 0, behavior: 'instant' });
   } catch (error) {
@@ -2463,7 +2452,7 @@ deleteProductButton.addEventListener('click', async () => {
       `/vital/api/panel/vente/products/${encodeURIComponent(currentProduct.id)}`,
       { method: 'DELETE' }
     );
-    history.pushState({}, '', buildCatalogUrl());
+    window.VitaLoadPageRoutes.closeView(buildCatalogUrl(), 'catalogScrollY', getCatalogScrollPosition());
     await loadProducts();
   } catch (error) {
     setMessage(productMessage, error.message || 'Impossible de supprimer le produit.', true);
@@ -2487,11 +2476,7 @@ document.getElementById('back-to-catalog').addEventListener('click', (event) => 
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   const scrollPosition = getCatalogScrollPosition();
-  history.pushState(
-    { ...getCurrentHistoryState(), catalogScrollY: scrollPosition },
-    '',
-    buildCatalogUrl()
-  );
+  window.VitaLoadPageRoutes.closeView(buildCatalogUrl(), 'catalogScrollY', scrollPosition);
   renderRoute();
   window.scrollTo({ top: scrollPosition, behavior: 'instant' });
 });
@@ -2505,7 +2490,7 @@ window.addEventListener('popstate', () => {
     params.get('orders') === '1'
     ? 0
     : getCatalogScrollPosition();
-  requestAnimationFrame(() => window.scrollTo({ top: scrollPosition, behavior: 'instant' }));
+  window.VitaLoadPageRoutes.scrollToPosition(scrollPosition);
 });
 window.addEventListener('scroll', updateCatalogControlsStickyState, { passive: true });
 window.addEventListener('resize', refreshCatalogControlsStickyState);
@@ -2525,10 +2510,10 @@ openCartButton.addEventListener('click', () => {
   }
   setMessage(cartMessage, '');
   renderShoppingCart();
-  history.pushState(
-    { ...getCurrentHistoryState(), cartReturnUrl: `${window.location.pathname}${window.location.search}${window.location.hash}` },
-    '',
-    buildCartUrl()
+  window.VitaLoadPageRoutes.openView(
+    buildCartUrl(),
+    'catalogScrollY',
+    { cartReturnUrl: `${window.location.pathname}${window.location.search}${window.location.hash}` }
   );
   renderRoute();
   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -2537,7 +2522,7 @@ continueShoppingButton.addEventListener('click', (event) => {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   const returnUrl = getCurrentHistoryState().cartReturnUrl || buildCatalogUrl();
-  history.pushState({}, '', returnUrl);
+  window.VitaLoadPageRoutes.closeView(returnUrl, 'catalogScrollY', getCatalogScrollPosition());
   renderRoute();
   const scrollPosition = new URLSearchParams(returnUrl.split('?')[1] || '').has('product')
     ? 0
