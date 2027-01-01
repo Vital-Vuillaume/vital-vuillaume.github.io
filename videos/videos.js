@@ -83,6 +83,7 @@ const seriesEditorHost = document.getElementById('series-editor-host');
 const videoToast = document.getElementById('video-toast');
 const playerDialog = document.getElementById('video-player-dialog');
 const videosMain = document.querySelector('.videos-main');
+const playerRouteLoading = document.getElementById('player-route-loading');
 const videoPlayer = document.getElementById('video-player');
 const playerTitle = document.getElementById('player-title');
 const playerSubtitle = document.getElementById('player-subtitle');
@@ -153,7 +154,10 @@ const panelAuth = window.VitaLoadPanelAuth;
 const hasDirectPlayerRoute = new URLSearchParams(window.location.search).has('vl-source') &&
   new URLSearchParams(window.location.search).has('vl-collection') &&
   new URLSearchParams(window.location.search).has('vl-episode');
-if (hasDirectPlayerRoute) document.documentElement.classList.add('player-route-loading');
+if (hasDirectPlayerRoute) {
+  document.documentElement.classList.add('player-route-loading');
+  playerRouteLoading.hidden = false;
+}
 
 function isPlaybackInterrupted(error) {
   return error?.name === 'AbortError';
@@ -203,7 +207,6 @@ function openPlayerPage() {
   playerDialog.hidden = false;
   document.body.classList.add('player-open');
   document.documentElement.classList.add('player-open');
-  document.documentElement.classList.remove('player-route-loading');
   window.scrollTo({ top: 0, behavior: 'instant' });
   playerShell.focus({ preventScroll: true });
 }
@@ -2009,15 +2012,17 @@ function setPlayerCoverImage(blob) {
   });
 }
 
-async function applyCurrentCoverToPlayer() {
+async function applyCurrentCoverToPlayer(generation = playbackGeneration) {
   try {
     const cover = currentSource === 'local'
       ? currentCollection?.cover || null
       : currentCollection?.coverMimeType
         ? await loadSharedCover(currentCollection.id)
         : null;
+    if (generation !== playbackGeneration) return;
     setPlayerCoverImage(cover);
   } catch (error) {
+    if (generation !== playbackGeneration) return;
     console.error('Impossible d’appliquer l’affiche floutée au lecteur :', error);
     setPlayerCoverImage(null);
   }
@@ -2710,7 +2715,7 @@ async function showEpisode(index, shouldPlay = false) {
     ? 'Lien valable uniquement dans ce navigateur.'
     : 'Cette vidéo est accessible à tout le monde.';
   setMessage(playerMessage, '');
-  void applyCurrentCoverToPlayer();
+  void applyCurrentCoverToPlayer(generation);
 
   if (currentSource === 'shared') {
     try {
@@ -2795,6 +2800,7 @@ async function openPlayer(collection, source, collections, episodeId = null, sho
   } finally {
     playerDialog.classList.remove('is-opening');
     document.documentElement.classList.remove('player-route-loading');
+    playerRouteLoading.hidden = true;
   }
 }
 
@@ -3248,9 +3254,18 @@ videoPlayer.addEventListener('error', () => {
       console.error('Impossible de charger la préférence de lecture automatique :', error);
       showVideoToast('Impossible de charger la préférence de lecture automatique.', true);
     });
+  const directPlaybackPromise = hasDirectPlayerRoute
+    ? openPlaybackFromUrl().catch((error) => {
+        document.documentElement.classList.remove('player-route-loading');
+        playerRouteLoading.hidden = true;
+        showVideoToast(error.message, true);
+      })
+    : null;
   const localQuotaPromise = updateLocalStorageQuota();
   await detectSuperadmin();
-  const sharedLibraryPromise = loadSharedLibrary();
+  const sharedLibraryPromise = directPlaybackPromise
+    ? directPlaybackPromise.then(() => loadSharedLibrary())
+    : loadSharedLibrary();
   try {
     await renderLocalLibrary(localQuotaPromise);
   } catch (error) {
@@ -3260,10 +3275,13 @@ videoPlayer.addEventListener('error', () => {
     localEmpty.hidden = false;
   }
   await sharedLibraryPromise;
-  try {
-    await openPlaybackFromUrl();
-  } catch (error) {
-    document.documentElement.classList.remove('player-route-loading');
-    showVideoToast(error.message, true);
+  if (!hasDirectPlayerRoute) {
+    try {
+      await openPlaybackFromUrl();
+    } catch (error) {
+      document.documentElement.classList.remove('player-route-loading');
+      playerRouteLoading.hidden = true;
+      showVideoToast(error.message, true);
+    }
   }
 })();

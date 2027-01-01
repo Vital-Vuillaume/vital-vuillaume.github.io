@@ -7,14 +7,17 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="description" content="Bibliothèque de films et séries VitaLoad.">
     <link rel="stylesheet" href="../frontend/css/style.css?v=site-footer-bottom-spacing-v4">
-    <link rel="stylesheet" href="./videos.css?v=backdrop-fade-v82">
+    <link rel="stylesheet" href="./videos.css?v=player-route-loading-v1">
     <script defer src="../frontend/js/ipOrigins.js"></script>
     <script defer src="../frontend/js/script.js?v=site-footer-bottom-spacing-v4"></script>
     <script defer src="../frontend/js/page-routes.js?v=shared-page-routes-v55"></script>
-    <script defer src="./videos.js?v=prevent-autoplay-error-v81"></script>
+    <script defer src="./videos.js?v=player-route-loading-v1"></script>
     <title>VitaLoad · Vidéos</title>
   </head>
   <body class="video-page vl-modern-page">
+    <div id="player-route-loading" class="player-route-loading-indicator" role="status" aria-live="polite" hidden>
+      <span>Chargement du lecteur vidéo…</span>
+    </div>
     <main class="videos-main vl-page-container vl-section-stack">
       <header class="vl-page-heading">
         <p class="vl-eyebrow">Espace privé</p>

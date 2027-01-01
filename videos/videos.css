@@ -916,6 +916,25 @@ body.player-route-loading {
   overflow: hidden;
 }
 
+.player-route-loading-indicator {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  pointer-events: none;
+}
+
+.player-route-loading-indicator span {
+  padding: 18px 24px;
+  border: 1px solid #ffffff20;
+  border-radius: 12px;
+  background: #0c1624e8;
+  color: #e8eefc;
+  text-align: center;
+}
+
 html.player-route-loading .videos-main,
 html.player-route-loading .vl-site-header,
 html.player-route-loading .vl-site-footer {
