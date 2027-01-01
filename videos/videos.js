@@ -83,7 +83,6 @@ const seriesEditorHost = document.getElementById('series-editor-host');
 const videoToast = document.getElementById('video-toast');
 const playerDialog = document.getElementById('video-player-dialog');
 const videosMain = document.querySelector('.videos-main');
-const playerRouteLoading = document.getElementById('player-route-loading');
 const videoPlayer = document.getElementById('video-player');
 const playerTitle = document.getElementById('player-title');
 const playerSubtitle = document.getElementById('player-subtitle');
@@ -154,10 +153,6 @@ const panelAuth = window.VitaLoadPanelAuth;
 const hasDirectPlayerRoute = new URLSearchParams(window.location.search).has('vl-source') &&
   new URLSearchParams(window.location.search).has('vl-collection') &&
   new URLSearchParams(window.location.search).has('vl-episode');
-if (hasDirectPlayerRoute) {
-  document.documentElement.classList.add('player-route-loading');
-  playerRouteLoading.hidden = false;
-}
 
 function isPlaybackInterrupted(error) {
   return error?.name === 'AbortError';
@@ -2799,8 +2794,6 @@ async function openPlayer(collection, source, collections, episodeId = null, sho
     await showEpisode(currentEpisodeIndex, shouldPlay);
   } finally {
     playerDialog.classList.remove('is-opening');
-    document.documentElement.classList.remove('player-route-loading');
-    playerRouteLoading.hidden = true;
   }
 }
 
@@ -3256,8 +3249,6 @@ videoPlayer.addEventListener('error', () => {
     });
   const directPlaybackPromise = hasDirectPlayerRoute
     ? openPlaybackFromUrl().catch((error) => {
-        document.documentElement.classList.remove('player-route-loading');
-        playerRouteLoading.hidden = true;
         showVideoToast(error.message, true);
       })
     : null;
@@ -3279,8 +3270,6 @@ videoPlayer.addEventListener('error', () => {
     try {
       await openPlaybackFromUrl();
     } catch (error) {
-      document.documentElement.classList.remove('player-route-loading');
-      playerRouteLoading.hidden = true;
       showVideoToast(error.message, true);
     }
   }

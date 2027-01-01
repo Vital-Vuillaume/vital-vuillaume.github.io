@@ -911,36 +911,6 @@
   color: #fff;
 }
 
-html.player-route-loading,
-body.player-route-loading {
-  overflow: hidden;
-}
-
-.player-route-loading-indicator {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  pointer-events: none;
-}
-
-.player-route-loading-indicator span {
-  padding: 18px 24px;
-  border: 1px solid #ffffff20;
-  border-radius: 12px;
-  background: #0c1624e8;
-  color: #e8eefc;
-  text-align: center;
-}
-
-html.player-route-loading .videos-main,
-html.player-route-loading .vl-site-header,
-html.player-route-loading .vl-site-footer {
-  visibility: hidden;
-}
-
 .video-player-dialog.is-opening {
   visibility: hidden;
 }
@@ -2745,4 +2715,21 @@ position: relative;
 .player-recommendation-meta {
   color: #a4b4c8;
   font-size: 0.72rem;
+}
+
+.video-player-frame {
+  display: grid;
+  grid-template-rows: auto auto;
+  width: min(100%, 120.888dvh);
+  height: auto;
+  max-height: none;
+  margin-inline: auto;
+  aspect-ratio: auto;
+  box-sizing: border-box;
+}
+
+#video-player {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
 }
